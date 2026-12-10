@@ -1,0 +1,1555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CFK · Crash Surrogate Interactive 3D Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.19.2/dist/ort.min.js"></script>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+      }
+    }
+  </script>
+  <style>
+    :root {
+      --bg-0: #070b14;
+      --bg-1: #0f172a;
+      --glass: rgba(11, 17, 32, 0.92);
+      --glass-border: rgba(148, 163, 184, 0.16);
+      --glass-hover: rgba(148, 163, 184, 0.10);
+      --accent: #0ea5e9;
+      --accent-bright: #38bdf8;
+      --accent-soft: rgba(14, 165, 233, 0.16);
+      --accent-glow: rgba(56, 189, 248, 0.32);
+      --cyan: #2dd4bf;
+      --green: #10b981;
+      --text-0: #f1f5f9;
+      --text-1: #cbd5e1;
+      --text-2: #7f92ab;
+      --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+      --sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at 36% 45%, #162238 0%, #0b1120 55%, #060911 100%);
+      color: var(--text-0);
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+    }
+
+    #viewport {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+    }
+
+    /* Top-left studio brand badge */
+    .brand-bar {
+      position: fixed;
+      top: 18px;
+      left: 22px;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      pointer-events: auto;
+    }
+    .brand-mark {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--text-0);
+      text-shadow: 0 2px 12px rgba(0,0,0,0.6);
+    }
+    .brand-icon {
+      width: 22px;
+      height: 22px;
+      display: grid;
+      place-items: center;
+    }
+    .brand-pill {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text-1);
+      background: rgba(18, 21, 29, 0.72);
+      border: 1px solid var(--glass-border);
+      padding: 4px 10px;
+      border-radius: 999px;
+      backdrop-filter: blur(12px);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .dot-live {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 8px var(--green);
+    }
+    .dot-busy {
+      background: var(--accent);
+      box-shadow: 0 0 8px var(--accent);
+    }
+
+    /* Bottom-left viewport toolbar + colorbar */
+    .bottom-left {
+      position: fixed;
+      left: 22px;
+      bottom: 20px;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      align-items: flex-start;
+    }
+
+    .colorbar-card {
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(16px);
+      border-radius: 10px;
+      padding: 8px 12px;
+      min-width: 276px;
+    }
+    .colorbar-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      font-size: 11px;
+      color: var(--text-1);
+      margin-bottom: 5px;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+    .colorbar-grad {
+      height: 8px;
+      border-radius: 4px;
+      width: 100%;
+    }
+    .colorbar-ticks {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--text-2);
+      margin-top: 4px;
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(16px);
+      border-radius: 10px;
+      padding: 4px 6px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+    }
+    .tb-btn {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-1);
+      font-family: var(--sans);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 5px 9px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .tb-btn:hover { background: var(--glass-hover); color: var(--text-0); }
+    .tb-btn.active {
+      background: var(--accent-soft);
+      border-color: rgba(56, 189, 248, 0.48);
+      color: #bae6fd;
+    }
+    .tb-sep {
+      width: 1px;
+      height: 16px;
+      background: var(--glass-border);
+      margin: 0 3px;
+    }
+    .tb-mono {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text-2);
+      padding: 0 6px;
+    }
+
+    /* Docked right-hand CAE workbench sidebar */
+    .inspector {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: 372px;
+      height: 100vh;
+      z-index: 25;
+      background: var(--glass);
+      border-left: 1px solid var(--glass-border);
+      backdrop-filter: blur(22px);
+      box-shadow: -16px 0 48px rgba(0, 0, 0, 0.48);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .ins-head {
+      padding: 13px 15px 11px;
+      border-bottom: 1px solid var(--glass-border);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .preset-select {
+      flex: 1;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--glass-border);
+      color: var(--text-0);
+      font-family: var(--sans);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 6px 9px;
+      border-radius: 8px;
+      outline: none;
+      cursor: pointer;
+    }
+    .preset-select option { background: #151822; color: #f8fafc; }
+    .icon-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: 1px solid var(--glass-border);
+      background: rgba(255,255,255,0.04);
+      color: var(--text-1);
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      font-size: 14px;
+      transition: all 0.14s ease;
+    }
+    .icon-btn:hover { background: rgba(255,255,255,0.1); color: var(--text-0); }
+
+    .ins-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+    .ins-body::-webkit-scrollbar { width: 5px; }
+    .ins-body::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.12); border-radius: 3px; }
+
+    .sec-label {
+      font-size: 10.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--text-2);
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Technical rectangular part & field chips */
+    .pill-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .pill {
+      font-size: 11px;
+      font-weight: 500;
+      padding: 4px 8px;
+      border-radius: 5px;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      background: rgba(15, 23, 42, 0.65);
+      color: var(--text-2);
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .pill:hover { color: var(--text-0); border-color: rgba(148, 163, 184, 0.45); }
+    .pill.on {
+      background: rgba(14, 165, 233, 0.18);
+      border-color: var(--accent-bright);
+      color: #e0f2fe;
+      box-shadow: inset 2px 0 0 var(--accent-bright);
+    }
+    .pill.field.on {
+      background: rgba(45, 212, 191, 0.15);
+      border-color: var(--cyan);
+      color: #ccfbf1;
+      box-shadow: inset 2px 0 0 var(--cyan);
+    }
+
+    /* Sliders */
+    .slider-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .sl-row {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .sl-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 12px;
+    }
+    .sl-name { color: var(--text-1); font-weight: 500; }
+    .sl-val { font-family: var(--mono); font-size: 11.5px; color: var(--text-0); font-weight: 600; }
+    input[type="range"].cfk-range {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 4px;
+      border-radius: 2px;
+      background: rgba(255,255,255,0.12);
+      outline: none;
+      cursor: pointer;
+    }
+    input[type="range"].cfk-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      background: var(--accent-bright);
+      border: 1.5px solid #e0f2fe;
+      box-shadow: 0 0 8px var(--accent-glow);
+      cursor: pointer;
+    }
+
+    /* KPI telemetry block (Intrusion / Peak Force / Energy layout) */
+    .kpi-box {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--glass-border);
+      border-radius: 11px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .kpi-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 12px;
+    }
+    .kpi-k { color: var(--text-2); }
+    .kpi-v { font-family: var(--mono); font-weight: 600; color: var(--text-0); }
+    .kpi-v.orange { color: var(--accent-bright); }
+    .kpi-v.cyan { color: var(--cyan); }
+    .kpi-pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      padding-bottom: 7px;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .kpi-mini {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 11.5px;
+    }
+    .kpi-mini:first-child {
+      border-right: 1px solid rgba(255,255,255,0.08);
+      padding-right: 12px;
+    }
+
+    .badge-status {
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .badge-id { background: rgba(16, 185, 129, 0.15); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.35); }
+    .badge-ood { background: rgba(245, 158, 11, 0.16); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.42); }
+
+    /* Crash Pulse Chart */
+    .pulse-card {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--glass-border);
+      border-radius: 11px;
+      padding: 9px 11px 6px;
+    }
+    .pulse-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11.5px;
+      margin-bottom: 4px;
+    }
+    .pulse-tabs {
+      display: flex;
+      gap: 4px;
+    }
+    .pulse-tab {
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-2);
+      cursor: pointer;
+    }
+    .pulse-tab.active {
+      background: rgba(255,255,255,0.09);
+      color: var(--text-0);
+      border-color: var(--glass-border);
+    }
+    #pulseSvg {
+      width: 100%;
+      height: 82px;
+      display: block;
+    }
+    .pulse-legend {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--text-2);
+      margin-top: 2px;
+    }
+
+    /* Playback footer inside inspector card */
+    .ins-foot {
+      padding: 11px 15px 13px;
+      border-top: 1px solid var(--glass-border);
+      background: rgba(10, 12, 17, 0.65);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .play-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .play-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 6px;
+      border: 1px solid rgba(56, 189, 248, 0.5);
+      background: var(--accent-soft);
+      color: #bae6fd;
+      font-size: 12px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .play-btn:hover { background: var(--accent-bright); color: #060911; }
+    .time-readout {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--text-1);
+      min-width: 58px;
+      text-align: right;
+    }
+
+    /* Loading overlay */
+    #loader {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(10, 12, 17, 0.94);
+      backdrop-filter: blur(12px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      transition: opacity 0.35s ease;
+    }
+    #loader.hidden { opacity: 0; pointer-events: none; }
+    .spinner {
+      width: 34px;
+      height: 34px;
+      border: 3px solid rgba(255,255,255,0.12);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    #loaderMsg { font-family: var(--mono); font-size: 12.5px; color: var(--text-1); }
+
+    @media (max-width: 820px) {
+      .inspector { width: calc(100vw - 24px); top: auto; height: 48vh; right: 12px; bottom: 12px; }
+      .bottom-left { bottom: calc(48vh + 22px); left: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="loader">
+    <div class="spinner"></div>
+    <div id="loaderMsg">Loading 5 mm FEA mesh &amp; PyTorch→ONNX V3 neural surrogate...</div>
+  </div>
+
+  <div id="viewport"></div>
+
+  <!-- Top-left Brand & Live Inference Status -->
+  <div class="brand-bar">
+    <div class="brand-mark">
+      <div class="brand-icon" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="1.8" stroke-linejoin="round">
+          <polygon points="12,2 21,7 21,17 12,22 3,17 3,7" fill="rgba(56,189,248,0.12)"/>
+          <polyline points="3,7 12,12 21,7"/>
+          <line x1="12" y1="12" x2="12" y2="22"/>
+          <circle cx="12" cy="12" r="2.1" fill="#2dd4bf" stroke="none"/>
+        </svg>
+      </div>
+      <span>CFK · Crash Surrogate Studio</span>
+    </div>
+    <div class="brand-pill" id="statusPill">
+      <span class="dot-live" id="statusDot"></span>
+      <span id="statusText">ONNX V3 Surrogate Ready</span>
+    </div>
+  </div>
+
+  <!-- Bottom-left Colorbar + Viewport Controls -->
+  <div class="bottom-left">
+    <div class="colorbar-card" id="colorbarCard">
+      <div class="colorbar-header">
+        <span id="cbLabel">von Mises Stress (MPa)</span>
+        <span id="cbSub" style="font-family:var(--mono);color:#7f8ea3">5 mm QEPH Shells</span>
+      </div>
+      <div class="colorbar-grad" id="cbGrad"></div>
+      <div class="colorbar-ticks" id="cbTicks">
+        <span>0</span><span>150</span><span>300</span><span>450</span><span>600</span>
+      </div>
+    </div>
+    <div class="toolbar">
+      <button class="tb-btn active" id="btnSplit" title="Overlay ground-truth OpenCourant FEA wireframe on preset runs">Split FEA</button>
+      <button class="tb-btn active" id="btnEdges" title="Toggle 5 mm quad4 element edges">Mesh</button>
+      <div class="tb-sep"></div>
+      <button class="tb-btn" data-cam="iso">Iso</button>
+      <button class="tb-btn" data-cam="x">X</button>
+      <button class="tb-btn" data-cam="y">Y</button>
+      <button class="tb-btn" data-cam="z">Z</button>
+      <div class="tb-sep"></div>
+      <button class="tb-btn" id="btnZoomOut">−</button>
+      <span class="tb-mono" id="zoomLabel">100%</span>
+      <button class="tb-btn" id="btnZoomIn">+</button>
+    </div>
+  </div>
+
+  <!-- Right Floating Glass Inspector Panel -->
+  <aside class="inspector">
+    <div class="ins-head">
+      <select id="presetSelect" class="preset-select" title="Select held-out OpenCourant test scenario"></select>
+      <button id="btnReset" class="icon-btn" title="Reset sliders to selected preset">↺</button>
+    </div>
+
+    <div class="ins-body">
+      <!-- Part visibility pills -->
+      <div>
+        <div class="sec-label">
+          <span>Assembly Parts</span>
+          <span style="font-family:var(--mono);font-size:10px;color:#64748b">4,184 shells · 36 welds</span>
+        </div>
+        <div class="pill-wrap" id="partPills">
+          <button class="pill on" data-part="1">Top-Hat Rail</button>
+          <button class="pill on" data-part="2">Closing Plate</button>
+          <button class="pill on" data-part="3">Bumper Beam</button>
+          <button class="pill on" data-part="4">Backing Plate</button>
+          <button class="pill on" data-part="conn">36 Connectors</button>
+        </div>
+      </div>
+
+      <!-- Field selector -->
+      <div>
+        <div class="sec-label"><span>Contour Field</span></div>
+        <div class="pill-wrap" id="fieldPills">
+          <button class="pill field on" data-field="vm">von Mises (MPa)</button>
+          <button class="pill field" data-field="disp">Disp |u| (mm)</button>
+          <button class="pill field" data-field="ep">Plastic ε_p</button>
+          <button class="pill field" data-field="patch">70 Patches</button>
+        </div>
+      </div>
+
+      <!-- Interactive design & impact sliders -->
+      <div>
+        <div class="sec-label">
+          <span>Design &amp; Load</span>
+          <span id="modeTag" class="badge-status badge-id">FEA Ref · ID</span>
+        </div>
+        <div class="slider-grid" id="sliderGrid"></div>
+      </div>
+
+      <!-- Live Crashworthiness KPIs -->
+      <div class="kpi-box">
+        <div class="kpi-pair">
+          <div class="kpi-mini"><span class="kpi-k">Peak Force</span><span class="kpi-v orange" id="kpiForce">—</span></div>
+          <div class="kpi-mini"><span class="kpi-k">Intrusion</span><span class="kpi-v" id="kpiIntr">—</span></div>
+        </div>
+        <div class="kpi-row">
+          <span class="kpi-k">Internal Energy Absorption</span>
+          <span class="kpi-v" id="kpiEnergy">—</span>
+        </div>
+        <div class="kpi-row">
+          <span class="kpi-k">Abramowicz-Jones Crush Ratio</span>
+          <span class="kpi-v cyan" id="kpiCrush">—</span>
+        </div>
+        <div class="kpi-row">
+          <span class="kpi-k">Ensemble Epistemic Unc.</span>
+          <span style="display:flex;align-items:center;gap:6px">
+            <span class="kpi-v" id="kpiUnc">—</span>
+            <span id="kpiGateBadge" class="badge-status badge-id">IN-DIST</span>
+          </span>
+        </div>
+      </div>
+
+      <!-- Live Crash Pulse & Energy Curve -->
+      <div class="pulse-card">
+        <div class="pulse-head">
+          <div class="pulse-tabs">
+            <button class="pulse-tab active" data-curve="force">Crash Pulse (kN)</button>
+            <button class="pulse-tab" data-curve="energy">Energy (kJ)</button>
+          </div>
+          <span class="kpi-v" id="pulseCurVal" style="font-size:11.5px;color:#38bdf8">0.0 kN</span>
+        </div>
+        <svg id="pulseSvg" viewBox="0 0 320 86" preserveAspectRatio="none"></svg>
+        <div class="pulse-legend">
+          <span><span style="color:#38bdf8">━</span> AI Surrogate</span>
+          <span id="feaLegendSpan"><span style="color:#e2e8f0">┄</span> OpenCourant FEA</span>
+          <span>0 → 35 ms</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Playback Scrubber -->
+    <div class="ins-foot">
+      <div class="play-row">
+        <button id="btnPlay" class="play-btn" title="Play / Pause crash animation">⏸</button>
+        <input id="timeSlider" class="cfk-range" type="range" min="0" max="1" step="0.002" value="0" />
+        <span class="time-readout" id="timeLabel">0.0 ms</span>
+      </div>
+    </div>
+  </aside>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+    // ---------- Utility: IEEE-754 Float16 -> Float32 decoder ----------
+    function decodeFloat16Array(u16) {
+      const n = u16.length;
+      const out = new Float32Array(n);
+      for (let i = 0; i < n; i++) {
+        const h = u16[i];
+        const s = (h & 0x8000) >> 15;
+        const e = (h & 0x7c00) >> 10;
+        const f = h & 0x03ff;
+        let val;
+        if (e === 0) val = (s ? -1 : 1) * Math.pow(2, -14) * (f / 1024);
+        else if (e === 31) val = f ? NaN : (s ? -Infinity : Infinity);
+        else val = (s ? -1 : 1) * Math.pow(2, e - 15) * (1 + f / 1024);
+        out[i] = val;
+      }
+      return out;
+    }
+
+    // ---------- Colormaps (Turbo, Viridis, Magma, Categorical) ----------
+    function sampleRamp(stops, t) {
+      const c = Math.max(0, Math.min(1, t));
+      const x = c * (stops.length - 1);
+      const i = Math.min(stops.length - 2, Math.floor(x));
+      const f = x - i;
+      const a = stops[i], b = stops[i + 1];
+      return [
+        a[0] + (b[0] - a[0]) * f,
+        a[1] + (b[1] - a[1]) * f,
+        a[2] + (b[2] - a[2]) * f,
+      ];
+    }
+
+    const RAMPS = {
+      vm: {
+        label: 'von Mises Stress (MPa)',
+        ticks: ['0', '150', '300', '450', '600'],
+        vmax: 600,
+        css: 'linear-gradient(90deg,#30123b,#4145ab,#2ab7ca,#52e069,#faba39,#e4460a,#7a0403)',
+        stops: [
+          [0.19,0.07,0.23],[0.25,0.27,0.67],[0.16,0.72,0.79],
+          [0.32,0.88,0.41],[0.98,0.73,0.22],[0.89,0.27,0.04],[0.48,0.02,0.01]
+        ]
+      },
+      disp: {
+        label: '3D Displacement |u| (mm)',
+        ticks: ['0', '25', '50', '75', '100'],
+        vmax: 100,
+        css: 'linear-gradient(90deg,#0d0887,#6a00a8,#b12a90,#e16462,#fca636,#f0f921)',
+        stops: [
+          [0.05,0.03,0.53],[0.42,0.00,0.66],[0.69,0.16,0.56],
+          [0.88,0.39,0.38],[0.99,0.65,0.21],[0.94,0.98,0.13]
+        ]
+      },
+      ep: {
+        label: 'Equivalent Plastic Strain ε_p',
+        ticks: ['0.00', '0.09', '0.18', '0.26', '0.35'],
+        vmax: 0.35,
+        css: 'linear-gradient(90deg,#000004,#3b0f70,#8c2981,#de4968,#fe9f6d,#fcfdbf)',
+        stops: [
+          [0.02,0.02,0.05],[0.23,0.06,0.44],[0.55,0.16,0.51],
+          [0.87,0.29,0.41],[0.99,0.62,0.43],[0.99,0.99,0.75]
+        ]
+      },
+      patch: {
+        label: 'Armadillo Geodesic Patches (70)',
+        ticks: ['P0', 'P18', 'P35', 'P52', 'P69'],
+        vmax: 70,
+        css: 'linear-gradient(90deg,#3b82f6,#10b981,#f59e0b,#ef4444,#a855f7,#06b6d4)',
+        stops: []
+      }
+    };
+
+    const PATCH_PALETTE = [
+      [0.23,0.51,0.96],[0.96,0.45,0.09],[0.06,0.73,0.51],[0.93,0.27,0.27],
+      [0.66,0.33,0.97],[0.02,0.71,0.83],[0.92,0.70,0.03],[0.93,0.28,0.60],
+      [0.39,0.40,0.95],[0.52,0.80,0.09],[0.08,0.72,0.65],[0.98,0.57,0.24],
+    ];
+
+    // ---------- App State ----------
+    let meta = null;
+    let ortSession = null;
+    let basis = null;
+    let feaPresetsBuf = null;
+
+    let curParams = {};
+    let activePresetIdx = 0;
+    let isModifiedFromPreset = false;
+    let activeField = 'vm';
+    let activeCurve = 'force';
+    let showSplitFea = true;
+    let showEdges = true;
+    let isPlaying = true;
+    let playNorm = 0.0; // [0..1] across 0..t_max
+
+    // Reconstructed trajectory arrays for current slider settings
+    let aiDisp = null;    // Float32Array (T * N * 3)
+    let aiVm = null;      // Float32Array (T * N)
+    let aiEp = null;      // Float32Array (T * N)
+    let aiForce = null;   // Float32Array (K)
+    let aiEnergy = null;  // Float32Array (K)
+    let aiUncMm = 0.0;
+    let feaDisp = null;   // Float32Array (T * N * 3) or null
+    let feaForce = null;  // Array (K) or null
+    let feaEnergy = null; // Array (K) or null
+
+    const SLIDER_SPECS = [
+      { key: 'box_thickness_mm',   label: 'Crash-Box Gauge',   unit: 'mm',  min: 1.50, max: 2.20, step: 0.02 },
+      { key: 'beam_thickness_mm',  label: 'Bumper Beam Gauge', unit: 'mm',  min: 1.80, max: 2.50, step: 0.02 },
+      { key: 'yield_stress_mpa',   label: 'Yield Stress σ_y',  unit: 'MPa', min: 260,  max: 420,  step: 5 },
+      { key: 'impact_velocity_ms', label: 'Impact Velocity',   unit: 'm/s', min: 10.0, max: 13.0, step: 0.1 },
+      { key: 'impactor_mass_kg',   label: 'Impactor Mass',     unit: 'kg',  min: 75,   max: 105,  step: 1 },
+      { key: 'impact_angle_deg',   label: 'Impact Angle θ',    unit: '°',   min: 0.0,  max: 20.0, step: 0.5 },
+    ];
+
+    // ---------- Three.js Scene ----------
+    const container = document.getElementById('viewport');
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 1, 5000);
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.08;
+    container.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.07;
+    controls.minDistance = 140;
+    controls.maxDistance = 1100;
+
+    // 3-point automotive studio lighting
+    scene.add(new THREE.AmbientLight(0xdbeafe, 0.62));
+    const keyLight = new THREE.DirectionalLight(0xffffff, 1.35);
+    keyLight.position.set(280, 320, 260);
+    scene.add(keyLight);
+    const fillLight = new THREE.DirectionalLight(0x93c5fd, 0.55);
+    fillLight.position.set(-260, -180, 140);
+    scene.add(fillLight);
+    const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.40);
+    rimLight.position.set(-180, 220, -240);
+    scene.add(rimLight);
+
+    // Studio reference floor grid
+    const floorGroup = new THREE.Group();
+    const grid = new THREE.GridHelper(900, 36, 0x334155, 0x172033);
+    grid.position.set(110, -58, 0);
+    floorGroup.add(grid);
+    const floorPlane = new THREE.Mesh(
+      new THREE.PlaneGeometry(1200, 1200),
+      new THREE.MeshStandardMaterial({ color: 0x0a101f, roughness: 0.92, metalness: 0.05, transparent: true, opacity: 0.55 })
+    );
+    floorPlane.rotation.x = -Math.PI / 2;
+    floorPlane.position.set(110, -58.5, 0);
+    floorGroup.add(floorPlane);
+    scene.add(floorGroup);
+
+    // Rigid steel impactor barrier plate (metallic slate)
+    const wallGeo = new THREE.BoxGeometry(3.6, 130, 230);
+    const wallMat = new THREE.MeshPhysicalMaterial({
+      color: 0x94a3b8,
+      emissive: 0x1e293b,
+      emissiveIntensity: 0.20,
+      transparent: true,
+      opacity: 0.26,
+      roughness: 0.30,
+      metalness: 0.45,
+      side: THREE.DoubleSide,
+    });
+    const impactorWall = new THREE.Mesh(wallGeo, wallMat);
+    const wallEdge = new THREE.LineSegments(
+      new THREE.EdgesGeometry(wallGeo),
+      new THREE.LineBasicMaterial({ color: 0xcbd5e1, transparent: true, opacity: 0.72 })
+    );
+    impactorWall.add(wallEdge);
+    scene.add(impactorWall);
+
+    // Assembly groups (per-part meshes for interactive visibility toggles)
+    const partMeshes = {};    // partId -> { mesh, geo, edgeLines, edgeGeo, quadIndices, edgePairs }
+    const feaGhostGroup = new THREE.Group();
+    let feaGhostLines = null;
+    let feaGhostEdgePairs = null;
+    let connectorGroup = new THREE.Group();
+    let connectorItems = [];
+    let undeformedThree = null; // Float32Array (N * 3) in Three.js coords: X_three=X, Y_three=Z, Z_three=-Y
+    let clampedMask = null;
+    let frontTipNodeIds = [];
+
+    // Coordinate map: FEA (x=crash axis, y=lateral, z=vertical) -> Three.js (x=x, y=z, z=-y)
+    function feaToThree(x, y, z, outArr, idx3) {
+      outArr[idx3]     = x;
+      outArr[idx3 + 1] = z;
+      outArr[idx3 + 2] = -y;
+    }
+
+    function buildSceneMeshes() {
+      const N = meta.n_nodes;
+      undeformedThree = new Float32Array(N * 3);
+      for (let i = 0; i < N; i++) {
+        const p = meta.nodes[i];
+        feaToThree(p[0], p[1], p[2], undeformedThree, i * 3);
+      }
+
+      clampedMask = new Uint8Array(N);
+      for (const id of meta.clamped_node_ids) clampedMask[id] = 1;
+
+      // Track bumper beam front nodes (part 3) to position the moving cyan rigid wall
+      frontTipNodeIds = [];
+      for (let i = 0; i < N; i++) {
+        if (meta.node_part_ids[i] === 3) frontTipNodeIds.push(i);
+      }
+
+      // Group quads by part_id (majority/first node part)
+      const quadsByPart = { 1: [], 2: [], 3: [], 4: [] };
+      const allEdgePairs = [];
+      for (let e = 0; e < meta.quads.length; e++) {
+        const q = meta.quads[e];
+        const pid = meta.node_part_ids[q[0]];
+        if (!quadsByPart[pid]) quadsByPart[pid] = [];
+        quadsByPart[pid].push(q);
+        allEdgePairs.push(q[0], q[1], q[1], q[2], q[2], q[3], q[3], q[0]);
+      }
+
+      for (const pidStr of Object.keys(quadsByPart)) {
+        const pid = Number(pidStr);
+        const pQuads = quadsByPart[pid];
+        if (!pQuads.length) continue;
+
+        const triIdx = new Uint32Array(pQuads.length * 6);
+        const edgePairs = new Uint32Array(pQuads.length * 8);
+        for (let i = 0; i < pQuads.length; i++) {
+          const [a, b, c, d] = pQuads[i];
+          triIdx[i * 6 + 0] = a; triIdx[i * 6 + 1] = b; triIdx[i * 6 + 2] = c;
+          triIdx[i * 6 + 3] = a; triIdx[i * 6 + 4] = c; triIdx[i * 6 + 5] = d;
+          edgePairs[i * 8 + 0] = a; edgePairs[i * 8 + 1] = b;
+          edgePairs[i * 8 + 2] = b; edgePairs[i * 8 + 3] = c;
+          edgePairs[i * 8 + 4] = c; edgePairs[i * 8 + 5] = d;
+          edgePairs[i * 8 + 6] = d; edgePairs[i * 8 + 7] = a;
+        }
+
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(undeformedThree), 3));
+        geo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(N * 3), 3));
+        geo.setIndex(new THREE.BufferAttribute(triIdx, 1));
+        geo.computeVertexNormals();
+
+        const mat = new THREE.MeshStandardMaterial({
+          vertexColors: true,
+          roughness: 0.42,
+          metalness: 0.18,
+          side: THREE.DoubleSide,
+          polygonOffset: true,
+          polygonOffsetFactor: 1,
+          polygonOffsetUnits: 1,
+        });
+        const mesh = new THREE.Mesh(geo, mat);
+
+        const edgePos = new Float32Array(edgePairs.length * 3);
+        const edgeGeo = new THREE.BufferGeometry();
+        edgeGeo.setAttribute('position', new THREE.BufferAttribute(edgePos, 3));
+        const edgeMat = new THREE.LineBasicMaterial({
+          color: 0x0b0f19,
+          transparent: true,
+          opacity: 0.52,
+        });
+        const edgeLines = new THREE.LineSegments(edgeGeo, edgeMat);
+
+        const grp = new THREE.Group();
+        grp.add(mesh);
+        grp.add(edgeLines);
+        scene.add(grp);
+        partMeshes[pid] = { grp, mesh, geo, edgeLines, edgeGeo, edgePairs };
+      }
+
+      // Ground-truth OpenCourant FEA Ghost Wireframe (Split mode!)
+      feaGhostEdgePairs = new Uint32Array(allEdgePairs);
+      const ghostGeo = new THREE.BufferGeometry();
+      ghostGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(feaGhostEdgePairs.length * 3), 3));
+      const ghostMat = new THREE.LineBasicMaterial({
+        color: 0xe2e8f0,
+        transparent: true,
+        opacity: 0.34,
+      });
+      feaGhostLines = new THREE.LineSegments(ghostGeo, ghostMat);
+      feaGhostGroup.add(feaGhostLines);
+      scene.add(feaGhostGroup);
+
+      // 36 explicit structural connectors (find nearest node for dynamic motion tracking)
+      connectorItems = [];
+      const spGeo = new THREE.SphereGeometry(2.6, 12, 10);
+      const weldMat = new THREE.MeshStandardMaterial({ color: 0xf43f5e, emissive: 0x9f1239, emissiveIntensity: 0.5, roughness: 0.3 });
+      const mntMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0x92400e, emissiveIntensity: 0.45, roughness: 0.3 });
+      for (const c of meta.connectors) {
+        let bestNode = 0, bestD = Infinity;
+        for (let i = 0; i < N; i++) {
+          const p = meta.nodes[i];
+          const dx = p[0] - c.pos[0], dy = p[1] - c.pos[1], dz = p[2] - c.pos[2];
+          const d2 = dx*dx + dy*dy + dz*dz;
+          if (d2 < bestD) { bestD = d2; bestNode = i; }
+        }
+        const m = new THREE.Mesh(spGeo, c.type === 'flange_spotweld' ? weldMat : mntMat);
+        connectorGroup.add(m);
+        connectorItems.push({ mesh: m, nodeId: bestNode, basePos: c.pos });
+      }
+      scene.add(connectorGroup);
+
+      setCameraPreset('iso');
+    }
+
+    function setCameraPreset(mode) {
+      // Slightly offset target toward +X so the crash-box + cyan wall frame cleanly left of the right sidebar
+      const target = new THREE.Vector3(148, -4, 0);
+      controls.target.copy(target);
+      if (mode === 'iso') camera.position.set(370, 155, 310);
+      else if (mode === 'x') camera.position.set(520, 18, 0);
+      else if (mode === 'y') camera.position.set(148, 18, 440);
+      else if (mode === 'z') camera.position.set(148, 460, 0.1);
+      controls.update();
+      updateZoomLabel();
+    }
+
+    function updateZoomLabel() {
+      const dist = camera.position.distanceTo(controls.target);
+      const pct = Math.round((420 / Math.max(dist, 50)) * 100);
+      document.getElementById('zoomLabel').textContent = `${pct}%`;
+    }
+
+    // ---------- Real ONNX V3 Neural Inference (~50 ms in browser!) ----------
+    let inferPending = false;
+    let inferRunning = false;
+
+    async function runNeuralInference() {
+      if (inferRunning) { inferPending = true; return; }
+      inferRunning = true;
+      setBusy(true, 'Inferring 3D crash...');
+      const t0 = performance.now();
+
+      try {
+        const inputVec = new Float32Array(meta.param_fields.length);
+        for (let i = 0; i < meta.param_fields.length; i++) {
+          inputVec[i] = Number(curParams[meta.param_fields[i]]);
+        }
+        const tensor = new ort.Tensor('float32', inputVec, [1, inputVec.length]);
+        const outputs = await ortSession.run({ params_raw: tensor });
+
+        const cu = outputs.c_disp.data;   // (T * r_u)
+        const cvm = outputs.c_vm.data;    // (T * r_vm)
+        const cep = outputs.c_ep.data;    // (T * r_ep)
+        const th = outputs.th_phys.data;  // (K * 2)
+        aiUncMm = outputs.unc_mm.data[0];
+
+        const T = meta.n_timesteps, N = meta.n_nodes;
+        const rU = meta.r_disp, rVm = meta.r_vm, rEp = meta.r_ep;
+
+        if (!aiDisp) {
+          aiDisp = new Float32Array(T * N * 3);
+          aiVm = new Float32Array(T * N);
+          aiEp = new Float32Array(T * N);
+          aiForce = new Float32Array(meta.n_th_steps);
+          aiEnergy = new Float32Array(meta.n_th_steps);
+        }
+
+        // Reconstruct 3D displacements (mm), von Mises (MPa), plastic strain across all 19 x 4444 nodes
+        const muD = basis.muDisp, bD = basis.basisDisp;
+        const muV = basis.muVm,   bV = basis.basisVm;
+        const muE = basis.muEp,   bE = basis.basisEp;
+
+        // t = 0 exact zero displacement
+        aiDisp.fill(0, 0, N * 3);
+        for (let ti = 0; ti < T; ti++) {
+          const dOffT = ti * N * 3;
+          const vOffT = ti * N;
+          const cuOff = ti * rU;
+          const cvOff = ti * rVm;
+          const ceOff = ti * rEp;
+
+          if (ti > 0) {
+            aiDisp.set(muD, dOffT);
+            for (let k = 0; k < rU; k++) {
+              const coeff = cu[cuOff + k];
+              if (Math.abs(coeff) < 1e-6) continue;
+              const bOff = k * N * 3;
+              for (let j = 0; j < N * 3; j++) {
+                aiDisp[dOffT + j] += coeff * bD[bOff + j];
+              }
+            }
+            // Enforce exact clamped backing-plate Dirichlet BC
+            for (let i = 0; i < N; i++) {
+              if (clampedMask[i]) {
+                aiDisp[dOffT + i * 3] = 0;
+                aiDisp[dOffT + i * 3 + 1] = 0;
+                aiDisp[dOffT + i * 3 + 2] = 0;
+              }
+            }
+          }
+
+          aiVm.set(muV, vOffT);
+          for (let k = 0; k < rVm; k++) {
+            const coeff = cvm[cvOff + k];
+            if (Math.abs(coeff) < 1e-6) continue;
+            const bOff = k * N;
+            for (let j = 0; j < N; j++) aiVm[vOffT + j] += coeff * bV[bOff + j];
+          }
+          for (let j = 0; j < N; j++) if (aiVm[vOffT + j] < 0) aiVm[vOffT + j] = 0;
+
+          aiEp.set(muE, vOffT);
+          for (let k = 0; k < rEp; k++) {
+            const coeff = cep[ceOff + k];
+            if (Math.abs(coeff) < 1e-6) continue;
+            const bOff = k * N;
+            for (let j = 0; j < N; j++) aiEp[vOffT + j] += coeff * bE[bOff + j];
+          }
+          for (let j = 0; j < N; j++) if (aiEp[vOffT + j] < 0) aiEp[vOffT + j] = 0;
+        }
+
+        for (let k = 0; k < meta.n_th_steps; k++) {
+          aiForce[k] = Math.max(0, th[k * 2]);
+          aiEnergy[k] = Math.max(0, th[k * 2 + 1]);
+        }
+
+        const dtMs = performance.now() - t0;
+        setBusy(false, `ONNX V3 Surrogate · ${dtMs.toFixed(0)} ms`);
+        updateKpisAndPulse();
+        renderFrameAt(playNorm);
+      } catch (err) {
+        console.error(err);
+        setBusy(false, 'Inference Error');
+      } finally {
+        inferRunning = false;
+        if (inferPending) {
+          inferPending = false;
+          runNeuralInference();
+        }
+      }
+    }
+
+    function setBusy(busy, text) {
+      const dot = document.getElementById('statusDot');
+      dot.className = busy ? 'dot-live dot-busy' : 'dot-live';
+      document.getElementById('statusText').textContent = text;
+    }
+
+    // ---------- KPIs + SVG Crash Pulse / Energy Chart ----------
+    function updateKpisAndPulse() {
+      let peakF = 0, maxIE = 0;
+      for (let i = 0; i < aiForce.length; i++) {
+        if (aiForce[i] > peakF) peakF = aiForce[i];
+        if (aiEnergy[i] > maxIE) maxIE = aiEnergy[i];
+      }
+
+      // Compute max X intrusion on front bumper beam nodes at final frame
+      const T = meta.n_timesteps, N = meta.n_nodes;
+      const lastOff = (T - 1) * N * 3;
+      let intrSum = 0;
+      for (const nid of frontTipNodeIds) intrSum += -aiDisp[lastOff + nid * 3];
+      const maxIntr = Math.max(0, intrSum / Math.max(1, frontTipNodeIds.length));
+
+      // Analytical Abramowicz-Jones crush ratio (exact match with Python invariant)
+      const tBox = Number(curParams.box_thickness_mm);
+      const sy = Number(curParams.yield_stress_mpa);
+      const v = Number(curParams.impact_velocity_ms);
+      const m = Number(curParams.impactor_mass_kg);
+      const ke0 = 0.5 * m * v * v;
+      const fmAj = 13.056 * (0.25 * sy * tBox * tBox) * Math.pow(70.0 / tBox, 1 / 3) * 1e-3;
+      const crushRatio = ke0 / Math.max(fmAj * 240.0, 1.0);
+
+      document.getElementById('kpiForce').textContent = `${peakF.toFixed(1)} kN`;
+      document.getElementById('kpiIntr').textContent = `${maxIntr.toFixed(1)} mm`;
+      document.getElementById('kpiEnergy').textContent = `${(maxIE * 1e-3).toFixed(2)} kJ`;
+      document.getElementById('kpiCrush').textContent = `${crushRatio.toFixed(2)}${crushRatio > 0.85 ? ' (High)' : ''}`;
+      document.getElementById('kpiUnc').textContent = `${aiUncMm.toFixed(2)} mm`;
+
+      const gate = meta.epistemic_gate_mm || 2.5;
+      const angle = Number(curParams.impact_angle_deg);
+      const badge = document.getElementById('kpiGateBadge');
+      if (aiUncMm > gate) {
+        badge.className = 'badge-status badge-ood';
+        badge.textContent = 'ESCALATE FEA';
+      } else if (angle > 3.5) {
+        badge.className = 'badge-status badge-id';
+        badge.textContent = 'V3 OBLIQUE';
+      } else {
+        badge.className = 'badge-status badge-id';
+        badge.textContent = 'IN-DIST';
+      }
+
+      drawPulseChart();
+    }
+
+    function drawPulseChart() {
+      const svg = document.getElementById('pulseSvg');
+      if (!aiForce) return;
+      const yAi = activeCurve === 'force' ? aiForce : Array.from(aiEnergy, v => v * 1e-3);
+      const hasFea = !isModifiedFromPreset && showSplitFea && feaForce;
+      const yFea = hasFea ? (activeCurve === 'force' ? feaForce : feaEnergy.map(v => v * 1e-3)) : null;
+
+      let yMax = 1e-3;
+      for (const v of yAi) if (v > yMax) yMax = v;
+      if (yFea) for (const v of yFea) if (v > yMax) yMax = v;
+      yMax *= 1.12;
+
+      const W = 320, H = 86, padY = 6;
+      const toPath = (arr) => {
+        let d = '';
+        for (let i = 0; i < arr.length; i++) {
+          const x = (i / (arr.length - 1)) * W;
+          const y = H - padY - (arr[i] / yMax) * (H - 2 * padY);
+          d += (i === 0 ? 'M' : 'L') + x.toFixed(1) + ',' + y.toFixed(1);
+        }
+        return d;
+      };
+
+      const aiPath = toPath(yAi);
+      const areaPath = `${aiPath} L${W},${H - padY} L0,${H - padY} Z`;
+      const feaPath = yFea ? toPath(yFea) : '';
+      const curX = (playNorm * W).toFixed(1);
+      const curIdx = Math.min(yAi.length - 1, Math.round(playNorm * (yAi.length - 1)));
+      const unit = activeCurve === 'force' ? 'kN' : 'kJ';
+      document.getElementById('pulseCurVal').textContent = `${yAi[curIdx].toFixed(activeCurve === 'force' ? 1 : 2)} ${unit}`;
+      document.getElementById('feaLegendSpan').style.opacity = hasFea ? '1' : '0.3';
+
+      svg.innerHTML = `
+        <defs>
+          <linearGradient id="aiGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.30" />
+            <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.0" />
+          </linearGradient>
+        </defs>
+        <line x1="0" y1="${H - padY}" x2="${W}" y2="${H - padY}" stroke="rgba(148,163,184,0.16)" stroke-width="1" />
+        <line x1="0" y1="${H * 0.5}" x2="${W}" y2="${H * 0.5}" stroke="rgba(148,163,184,0.09)" stroke-dasharray="3,3" stroke-width="1" />
+        <path d="${areaPath}" fill="url(#aiGrad)" />
+        ${feaPath ? `<path d="${feaPath}" fill="none" stroke="#f1f5f9" stroke-width="1.6" stroke-dasharray="4,2.5" opacity="0.88" />` : ''}
+        <path d="${aiPath}" fill="none" stroke="#38bdf8" stroke-width="2.1" />
+        <line id="pulseCursor" x1="${curX}" y1="2" x2="${curX}" y2="${H - 2}" stroke="#2dd4bf" stroke-width="1.4" opacity="0.9" />
+      `;
+    }
+
+    // ---------- Smooth 60 FPS Frame Interpolation & WebGL Mesh Update ----------
+    const curNodePos = []; // lazily sized Float32Array(N*3)
+    let workPos = null;
+    let workColor = null;
+    let workFeaPos = null;
+
+    function renderFrameAt(normT) {
+      if (!aiDisp || !meta) return;
+      const T = meta.n_timesteps, N = meta.n_nodes;
+      if (!workPos) {
+        workPos = new Float32Array(N * 3);
+        workColor = new Float32Array(N * 3);
+        workFeaPos = new Float32Array(N * 3);
+      }
+
+      const fIdx = normT * (T - 1);
+      const t0 = Math.min(T - 1, Math.floor(fIdx));
+      const t1 = Math.min(T - 1, t0 + 1);
+      const alpha = fIdx - t0;
+      const o0 = t0 * N * 3, o1 = t1 * N * 3;
+      const s0 = t0 * N, s1 = t1 * N;
+
+      const ramp = RAMPS[activeField];
+      const invMax = 1.0 / ramp.vmax;
+
+      for (let i = 0; i < N; i++) {
+        const i3 = i * 3;
+        const dx = aiDisp[o0 + i3]     + (aiDisp[o1 + i3]     - aiDisp[o0 + i3])     * alpha;
+        const dy = aiDisp[o0 + i3 + 1] + (aiDisp[o1 + i3 + 1] - aiDisp[o0 + i3 + 1]) * alpha;
+        const dz = aiDisp[o0 + i3 + 2] + (aiDisp[o1 + i3 + 2] - aiDisp[o0 + i3 + 2]) * alpha;
+
+        // Three.js coords: X = X_fea, Y = Z_fea, Z = -Y_fea
+        workPos[i3]     = undeformedThree[i3]     + dx;
+        workPos[i3 + 1] = undeformedThree[i3 + 1] + dz;
+        workPos[i3 + 2] = undeformedThree[i3 + 2] - dy;
+
+        if (activeField === 'patch') {
+          const pal = PATCH_PALETTE[meta.node_patch_ids[i] % PATCH_PALETTE.length];
+          workColor[i3] = pal[0]; workColor[i3 + 1] = pal[1]; workColor[i3 + 2] = pal[2];
+        } else {
+          let val;
+          if (activeField === 'vm') val = aiVm[s0 + i] + (aiVm[s1 + i] - aiVm[s0 + i]) * alpha;
+          else if (activeField === 'ep') val = aiEp[s0 + i] + (aiEp[s1 + i] - aiEp[s0 + i]) * alpha;
+          else val = Math.sqrt(dx * dx + dy * dy + dz * dz);
+          const rgb = sampleRamp(ramp.stops, val * invMax);
+          workColor[i3] = rgb[0]; workColor[i3 + 1] = rgb[1]; workColor[i3 + 2] = rgb[2];
+        }
+      }
+
+      // Update each part's mesh & element wireframe edges
+      for (const pidStr of Object.keys(partMeshes)) {
+        const pm = partMeshes[pidStr];
+        if (!pm.grp.visible) continue;
+        pm.geo.attributes.position.array.set(workPos);
+        pm.geo.attributes.position.needsUpdate = true;
+        pm.geo.attributes.color.array.set(workColor);
+        pm.geo.attributes.color.needsUpdate = true;
+        pm.geo.computeVertexNormals();
+
+        pm.edgeLines.visible = showEdges;
+        if (showEdges) {
+          const ep = pm.edgePairs;
+          const ea = pm.edgeGeo.attributes.position.array;
+          for (let k = 0; k < ep.length; k++) {
+            const ni = ep[k] * 3;
+            const k3 = k * 3;
+            ea[k3] = workPos[ni]; ea[k3 + 1] = workPos[ni + 1]; ea[k3 + 2] = workPos[ni + 2];
+          }
+          pm.edgeGeo.attributes.position.needsUpdate = true;
+        }
+      }
+
+      // Update 36 explicit connector spheres
+      if (connectorGroup.visible) {
+        for (const item of connectorItems) {
+          const ni = item.nodeId * 3;
+          item.mesh.position.set(workPos[ni], workPos[ni + 1], workPos[ni + 2]);
+        }
+      }
+
+      // Update moving cyan rigid impactor wall (tracks front bumper X & tilts with impact angle)
+      let maxFrontX = -1e9;
+      for (const nid of frontTipNodeIds) {
+        const x = workPos[nid * 3];
+        if (x > maxFrontX) maxFrontX = x;
+      }
+      const angRad = (Number(curParams.impact_angle_deg) || 0) * (Math.PI / 180);
+      impactorWall.position.set(maxFrontX + 5.0, 0, 0);
+      impactorWall.rotation.y = angRad;
+
+      // Update Split-View OpenCourant FEA Ghost Overlay
+      const showGhost = showSplitFea && !isModifiedFromPreset && feaDisp !== null;
+      feaGhostGroup.visible = showGhost;
+      if (showGhost) {
+        for (let i = 0; i < N; i++) {
+          const i3 = i * 3;
+          const dx = feaDisp[o0 + i3]     + (feaDisp[o1 + i3]     - feaDisp[o0 + i3])     * alpha;
+          const dy = feaDisp[o0 + i3 + 1] + (feaDisp[o1 + i3 + 1] - feaDisp[o0 + i3 + 1]) * alpha;
+          const dz = feaDisp[o0 + i3 + 2] + (feaDisp[o1 + i3 + 2] - feaDisp[o0 + i3 + 2]) * alpha;
+          workFeaPos[i3]     = undeformedThree[i3]     + dx;
+          workFeaPos[i3 + 1] = undeformedThree[i3 + 1] + dz;
+          workFeaPos[i3 + 2] = undeformedThree[i3 + 2] - dy;
+        }
+        const ea = feaGhostLines.geometry.attributes.position.array;
+        for (let k = 0; k < feaGhostEdgePairs.length; k++) {
+          const ni = feaGhostEdgePairs[k] * 3;
+          const k3 = k * 3;
+          ea[k3] = workFeaPos[ni]; ea[k3 + 1] = workFeaPos[ni + 1]; ea[k3 + 2] = workFeaPos[ni + 2];
+        }
+        feaGhostLines.geometry.attributes.position.needsUpdate = true;
+      }
+
+      // Update time label & crash pulse playhead
+      const tMaxMs = meta.time_anim_ms[T - 1];
+      document.getElementById('timeLabel').textContent = `${(normT * tMaxMs).toFixed(1)} ms`;
+      document.getElementById('timeSlider').value = normT.toFixed(3);
+      const cursor = document.getElementById('pulseCursor');
+      if (cursor) {
+        const cx = (normT * 320).toFixed(1);
+        cursor.setAttribute('x1', cx);
+        cursor.setAttribute('x2', cx);
+        const yAi = activeCurve === 'force' ? aiForce : Array.from(aiEnergy, v => v * 1e-3);
+        const curIdx = Math.min(yAi.length - 1, Math.round(normT * (yAi.length - 1)));
+        document.getElementById('pulseCurVal').textContent =
+          `${yAi[curIdx].toFixed(activeCurve === 'force' ? 1 : 2)} ${activeCurve === 'force' ? 'kN' : 'kJ'}`;
+      }
+    }
+
+    // ---------- UI Wiring ----------
+    function updateColorbarUI() {
+      const r = RAMPS[activeField];
+      document.getElementById('cbLabel').textContent = r.label;
+      document.getElementById('cbGrad').style.background = r.css;
+      document.getElementById('cbTicks').innerHTML = r.ticks.map(t => `<span>${t}</span>`).join('');
+    }
+
+    function buildSliders() {
+      const grid = document.getElementById('sliderGrid');
+      grid.innerHTML = '';
+      for (const s of SLIDER_SPECS) {
+        const row = document.createElement('div');
+        row.className = 'sl-row';
+        row.innerHTML = `
+          <div class="sl-top">
+            <span class="sl-name">${s.label}</span>
+            <span class="sl-val" id="val_${s.key}">—</span>
+          </div>
+          <input class="cfk-range" id="sl_${s.key}" type="range" min="${s.min}" max="${s.max}" step="${s.step}" />
+        `;
+        grid.appendChild(row);
+        const inp = row.querySelector('input');
+        inp.addEventListener('input', () => {
+          curParams[s.key] = Number(inp.value);
+          document.getElementById(`val_${s.key}`).textContent = `${Number(inp.value).toFixed(s.step < 1 ? (s.step < 0.1 ? 2 : 1) : 0)} ${s.unit}`;
+          isModifiedFromPreset = true;
+          const tag = document.getElementById('modeTag');
+          tag.className = 'badge-status badge-ood';
+          tag.textContent = 'Custom Design';
+          runNeuralInference();
+        });
+      }
+    }
+
+    function loadPreset(idx) {
+      activePresetIdx = idx;
+      const p = meta.presets[idx];
+      curParams = { ...p.params };
+      isModifiedFromPreset = false;
+
+      for (const s of SLIDER_SPECS) {
+        const val = Number(curParams[s.key]);
+        const inp = document.getElementById(`sl_${s.key}`);
+        inp.value = val;
+        document.getElementById(`val_${s.key}`).textContent = `${val.toFixed(s.step < 1 ? (s.step < 0.1 ? 2 : 1) : 0)} ${s.unit}`;
+      }
+
+      // Decode real OpenCourant FEA reference trajectory for Split overlay
+      const i16 = new Int16Array(feaPresetsBuf, p.fea_disp_byte_offset, p.fea_disp_byte_length / 2);
+      feaDisp = new Float32Array(i16.length);
+      for (let i = 0; i < i16.length; i++) feaDisp[i] = i16[i] * 0.1;
+      feaForce = p.fea_force_kn;
+      feaEnergy = p.fea_energy_j;
+
+      const tag = document.getElementById('modeTag');
+      tag.className = 'badge-status badge-id';
+      tag.textContent = `FEA Ref · ${p.tag}`;
+      runNeuralInference();
+    }
+
+    function bindEvents() {
+      document.getElementById('presetSelect').addEventListener('change', (e) => loadPreset(Number(e.target.value)));
+      document.getElementById('btnReset').addEventListener('click', () => loadPreset(activePresetIdx));
+
+      document.querySelectorAll('#partPills .pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          btn.classList.toggle('on');
+          const on = btn.classList.contains('on');
+          const p = btn.dataset.part;
+          if (p === 'conn') connectorGroup.visible = on;
+          else if (partMeshes[Number(p)]) partMeshes[Number(p)].grp.visible = on;
+          renderFrameAt(playNorm);
+        });
+      });
+
+      document.querySelectorAll('#fieldPills .pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('#fieldPills .pill').forEach(b => b.classList.remove('on'));
+          btn.classList.add('on');
+          activeField = btn.dataset.field;
+          updateColorbarUI();
+          renderFrameAt(playNorm);
+        });
+      });
+
+      document.querySelectorAll('.pulse-tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.pulse-tab').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          activeCurve = btn.dataset.curve;
+          drawPulseChart();
+        });
+      });
+
+      document.getElementById('btnSplit').addEventListener('click', (e) => {
+        showSplitFea = !showSplitFea;
+        e.currentTarget.classList.toggle('active', showSplitFea);
+        drawPulseChart();
+        renderFrameAt(playNorm);
+      });
+
+      document.getElementById('btnEdges').addEventListener('click', (e) => {
+        showEdges = !showEdges;
+        e.currentTarget.classList.toggle('active', showEdges);
+        renderFrameAt(playNorm);
+      });
+
+      document.querySelectorAll('[data-cam]').forEach(btn => {
+        btn.addEventListener('click', () => setCameraPreset(btn.dataset.cam));
+      });
+
+      document.getElementById('btnZoomIn').addEventListener('click', () => {
+        camera.position.lerp(controls.target, 0.18);
+        controls.update();
+        updateZoomLabel();
+      });
+      document.getElementById('btnZoomOut').addEventListener('click', () => {
+        const dir = camera.position.clone().sub(controls.target);
+        camera.position.addScaledVector(dir, 0.22);
+        controls.update();
+        updateZoomLabel();
+      });
+      controls.addEventListener('change', updateZoomLabel);
+
+      document.getElementById('btnPlay').addEventListener('click', (e) => {
+        isPlaying = !isPlaying;
+        e.currentTarget.textContent = isPlaying ? '⏸' : '▶';
+      });
+      document.getElementById('timeSlider').addEventListener('input', (e) => {
+        isPlaying = false;
+        document.getElementById('btnPlay').textContent = '▶';
+        playNorm = Number(e.target.value);
+        renderFrameAt(playNorm);
+      });
+
+      window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      });
+    }
+
+    // ---------- Animation Loop ----------
+    let lastTs = performance.now();
+    function animate(now) {
+      requestAnimationFrame(animate);
+      const dt = Math.min(0.05, (now - lastTs) * 0.001);
+      lastTs = now;
+      if (isPlaying && aiDisp) {
+        playNorm = (playNorm + dt * 0.28) % 1.0; // ~3.5s smooth loop
+        renderFrameAt(playNorm);
+      }
+      controls.update();
+      renderer.render(scene, camera);
+    }
+
+    // ---------- Bootstrap ----------
+    async function init() {
+      const msg = document.getElementById('loaderMsg');
+      try {
+        ort.env.wasm.wasmPaths = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.19.2/dist/';
+        ort.env.wasm.numThreads = 1;
+
+        msg.textContent = '1/3 · Loading 5 mm assembly mesh & FEA reference presets...';
+        const [metaRes, basisRes, feaRes] = await Promise.all([
+          fetch('model/mesh_and_presets.json'),
+          fetch('model/basis_fp16.bin'),
+          fetch('model/fea_presets_i16.bin'),
+        ]);
+        if (!metaRes.ok || !basisRes.ok || !feaRes.ok) {
+          throw new Error('Missing model bundle under docs/demo/model/');
+        }
+        meta = await metaRes.json();
+        const basisRaw = new Uint16Array(await basisRes.arrayBuffer());
+        feaPresetsBuf = await feaRes.arrayBuffer();
+
+        // Unpack FP16 spectral basis into Float32 typed arrays
+        msg.textContent = '2/3 · Unpacking continuous whole-mesh spectral basis...';
+        const allF32 = decodeFloat16Array(basisRaw);
+        const N = meta.n_nodes, rU = meta.r_disp, rV = meta.r_vm, rE = meta.r_ep;
+        let off = 0;
+        const take = (len) => { const s = allF32.subarray(off, off + len); off += len; return s; };
+        basis = {
+          muDisp:    take(N * 3),
+          basisDisp: take(rU * N * 3),
+          muVm:      take(N),
+          basisVm:   take(rV * N),
+          muEp:      take(N),
+          basisEp:   take(rE * N),
+        };
+
+        msg.textContent = '3/3 · Initializing PyTorch→ONNX V3 surrogate (N=472, WASM)...';
+        ortSession = await ort.InferenceSession.create('model/surrogate_v2.onnx', {
+          executionProviders: ['wasm'],
+          graphOptimizationLevel: 'all',
+        });
+
+        buildSceneMeshes();
+        buildSliders();
+        updateColorbarUI();
+
+        const sel = document.getElementById('presetSelect');
+        meta.presets.forEach((p, idx) => {
+          const opt = document.createElement('option');
+          opt.value = String(idx);
+          opt.textContent = `${p.label}`;
+          sel.appendChild(opt);
+        });
+
+        bindEvents();
+        await loadPreset(0);
+
+        document.getElementById('loader').classList.add('hidden');
+        requestAnimationFrame(animate);
+      } catch (err) {
+        console.error(err);
+        msg.textContent = `Load error: ${err.message}`;
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>

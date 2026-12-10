@@ -1,0 +1,155 @@
+name: OpenCourant 100-Run 5mm Benchmark
+
+on:
+  workflow_dispatch:
+
+jobs:
+  solve-shard:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v4
+        with:
+          python-version: "3.12"
+
+      - name: Install package
+        run: uv sync --extra dev
+
+      - name: Download OpenCourant Linux64 binaries
+        run: |
+          mkdir -p /tmp/opencourant
+          URL=$(curl -sS -H "Authorization: Bearer ${{ github.token }}" "https://api.github.com/repos/OpenCourant/OpenCourant/releases?per_page=3" \
+            | python3 -c "import sys, json; rels=json.load(sys.stdin); urls=[a['browser_download_url'] for r in rels for a in r.get('assets',[]) if a['name'].lower()=='opencourant_linux64.zip']; print(urls[0])")
+          curl -sSL --retry 3 "${URL}" -o /tmp/OpenCourant_linux64.zip
+          unzip -q /tmp/OpenCourant_linux64.zip -d /tmp/opencourant
+
+      - name: Generate 100 fine-mesh (5 mm) decks & solve shard ${{ matrix.shard }} (5 OpenCourant runs)
+        run: |
+          uv run cfk generate --config configs/doe_benchmark_100.yaml --output-dir /tmp/doe_benchmark_100
+          STARTER=$(find /tmp/opencourant -name "starter_linux64*" -type f | sort | head -n 1)
+          ENGINE=$(find /tmp/opencourant -name "engine_linux64*" -type f ! -name "*mpi*" | sort | head -n 1)
+          ANIM2VTK=$(find /tmp/opencourant -name "anim_to_vtk*linux*" -type f | sort | head -n 1)
+          TH2CSV=$(find /tmp/opencourant -name "th_to_csv*linux*" -type f | sort | head -n 1)
+          OC_ROOT=$(dirname "$(dirname "${STARTER}")")
+          chmod +x "${STARTER}" "${ENGINE}" "${ANIM2VTK}" "${TH2CSV}"
+
+          export OPENRADIOSS_PATH="${OC_ROOT}"
+          export RAD_CFG_PATH="${OC_ROOT}/hm_cfg_files"
+          export LD_LIBRARY_PATH="${OC_ROOT}/extlib/hm_reader/linux64:${OC_ROOT}/extlib/h3d/lib/linux64:${LD_LIBRARY_PATH:-}"
+          export OMP_NUM_THREADS=4
+
+          mkdir -p /tmp/shard_out
+          RUNS=( /tmp/doe_benchmark_100/run_* )
+          SHARD=${{ matrix.shard }}
+          for idx in "${!RUNS[@]}"; do
+            if (( idx % 20 != SHARD )); then
+              continue
+            fi
+            RD="${RUNS[${idx}]}"
+            RNAME=$(basename "${RD}")
+            echo "=== [Shard ${SHARD}] Solving ${RNAME} (5 mm mesh, 4 threads) ==="
+            (
+              cd "${RD}"
+              "${STARTER}" -i crashbox_0000.rad -np 1 > starter.log 2>&1 || {
+                grep -iE "ERROR|WARNING" crashbox_0000.out | head -n 40 || true
+                exit 1
+              }
+              "${ENGINE}" -i crashbox_0001.rad -nt 4 > engine.log 2>&1
+              grep -qi "NORMAL TERMINATION" engine.log || { tail -n 30 engine.log; exit 1; }
+              "${TH2CSV}" crashboxT01 > /dev/null
+              for af in crashboxA0*; do
+                [[ "${af}" == *.vtk ]] && continue
+                "${ANIM2VTK}" "${af}" > "${af}.vtk"
+              done
+              mkdir -p "/tmp/shard_out/${RNAME}"
+              cp params.json engine.log crashbox_0000.out crashboxT01*.csv crashboxA0*.vtk "/tmp/shard_out/${RNAME}/"
+              echo "Completed ${RNAME}: $(grep -i 'NORMAL TERMINATION' engine.log | head -n 1)"
+            )
+          done
+
+      - name: Upload solved shard ${{ matrix.shard }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: opencourant-100-5mm-shard-${{ matrix.shard }}
+          path: /tmp/shard_out
+          retention-days: 14
+
+  ingest-train-eval:
+    needs: solve-shard
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install OSMesa & Xvfb for offscreen VTK (PyVista) rendering
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libgl1 libglx-mesa0 libegl1 libxrender1 libxt6 xvfb fonts-dejavu-core
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v4
+        with:
+          python-version: "3.12"
+
+      - name: Install package + PyTorch + PyVista
+        run: uv sync --extra dev --extra ml --extra viz3d
+
+      - name: Download all 20 OpenCourant shards (100 runs, 5 mm mesh)
+        uses: actions/download-artifact@v4
+        with:
+          pattern: opencourant-100-5mm-shard-*
+          path: /tmp/all_runs
+          merge-multiple: true
+
+      - name: Ingest 100 OpenCourant runs into Zarr & run automated QA
+        run: |
+          ls -d /tmp/all_runs/run_* | wc -l
+          uv run cfk ingest --doe-dir /tmp/all_runs --config configs/doe_benchmark_100.yaml --output /tmp/bench_outputs/opencourant_100_5mm.zarr
+          python3 -c "import json; d=json.load(open('/tmp/bench_outputs/qa_summary.json')); fails={k:v for k,v in d.items() if not v['passed']}; print('QA flagged runs:', len(fails), list(fails.keys()))"
+
+      - name: Train V1 & V2 PyTorch Metamodels (100 runs) & render PyVista d3plot GIFs
+        env:
+          PYTHONUNBUFFERED: "1"
+        run: |
+          xvfb-run -a -s "-screen 0 1280x1024x24" uv run python -u scripts/run_pytorch_benchmark.py /tmp/bench_outputs/opencourant_100_5mm.zarr /tmp/bench_outputs/report
+          echo "=== BENCHMARK METADATA JSON ==="
+          cat /tmp/bench_outputs/report/benchmark_metadata.json
+          echo "=== OUTPUT SIZES & SHA256 ==="
+          ls -lh /tmp/bench_outputs/report/*.gif /tmp/bench_outputs/report/*.png
+          sha256sum /tmp/bench_outputs/qa_summary.json /tmp/bench_outputs/report/*.gif /tmp/bench_outputs/report/*.png /tmp/bench_outputs/report/*.json || true
+
+      - name: Upload Zarr dataset & benchmark report
+        uses: actions/upload-artifact@v4
+        with:
+          name: opencourant-100run-5mm-benchmark
+          include-hidden-files: true
+          path: |
+            /tmp/bench_outputs/opencourant_100_5mm.zarr
+            /tmp/bench_outputs/qa_summary.json
+            /tmp/bench_outputs/report
+          retention-days: 30
+
+      - name: Publish rendered GIFs, PNGs & JSONs to ci-benchmark-outputs branch
+        run: |
+          mkdir -p /tmp/publish_out
+          cp /tmp/bench_outputs/qa_summary.json /tmp/publish_out/qa_summary.json
+          cp /tmp/bench_outputs/report/*.gif /tmp/bench_outputs/report/*.png /tmp/bench_outputs/report/*.json /tmp/bench_outputs/report/report.md /tmp/publish_out/
+          sha256sum /tmp/publish_out/* > /tmp/publish_out/SHA256SUMS.txt
+          cd /tmp/publish_out
+          git init -b ci-benchmark-outputs
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .
+          git commit -m "ci: publish 100-run 5mm OpenCourant + V1/V2 metamodel renders & metrics (run ${GITHUB_RUN_ID}, commit ${GITHUB_SHA::7})"
+          git push --force "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:refs/heads/ci-benchmark-outputs
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

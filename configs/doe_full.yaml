@@ -1,0 +1,60 @@
+experiment_name: crashbox_foundation_v1
+seed: 42
+n_id_samples: 60
+n_ood_per_regime: 5
+t_end_ms: 45.0
+dt_anim_ms: 5.0
+dt_th_ms: 0.2
+
+geometry:
+  box_length_mm: 240.0
+  box_width_mm: 80.0
+  box_height_mm: 60.0
+  beam_length_mm: 180.0
+  beam_height_mm: 70.0
+  element_size_mm: 8.0
+  n_triggers: 2
+  trigger_depth_mm: 3.0
+
+id_bounds:
+  box_thickness_mm: [1.4, 2.4]
+  beam_thickness_mm: [1.6, 2.8]
+  yield_stress_mpa: [220.0, 460.0]
+  hardening_modulus_mpa: [400.0, 950.0]
+  biquad_c2_shear: [0.34, 0.56]
+  biquad_c3_uniaxial: [0.30, 0.50]
+  biquad_c4_plane_strain: [0.22, 0.36]
+  forming_thinning_max: [0.0, 0.05]
+  tailor_tempered_gradient: [0.0, 0.0]
+  weld_failure_force_kn: [10.0, 18.0]
+  impact_velocity_ms: [10.0, 13.5]
+  impact_angle_deg: [0.0, 3.0]
+  impactor_mass_kg: [70.0, 110.0]
+
+ood_regimes:
+  - name: ood_oblique_buckling
+    description: Oblique rigid-wall impact (12-20 deg) inducing global buckling bifurcation
+    overrides:
+      impact_angle_deg: [12.0, 20.0]
+  - name: ood_weak_welds
+    description: Degraded spotweld failure threshold causing flange separation
+    overrides:
+      weld_failure_force_kn: [2.0, 4.5]
+  - name: ood_brittle_ahss_fracture
+    description: Press-hardened UHSS (Usibor-like /FAIL/BIQUAD low c4 plane-strain ductility) causing ductile tearing
+    overrides:
+      yield_stress_mpa: [950.0, 1300.0]
+      biquad_c2_shear: [0.15, 0.22]
+      biquad_c3_uniaxial: [0.12, 0.18]
+      biquad_c4_plane_strain: [0.06, 0.105]
+  - name: ood_stamped_tailor_tempered
+    description: Heavy stamping thinning (16-24%) + pre-strain/pre-damage + tailor-tempered hot stamping gradient
+    overrides:
+      forming_thinning_max: [0.16, 0.24]
+      tailor_tempered_gradient: [0.75, 1.0]
+      biquad_c4_plane_strain: [0.13, 0.19]
+  - name: ood_thin_high_speed
+    description: Ultra-thin crash-box gauge (0.9-1.15 mm) under high-velocity impact
+    overrides:
+      box_thickness_mm: [0.9, 1.15]
+      impact_velocity_ms: [18.0, 21.0]

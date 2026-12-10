@@ -1,0 +1,63 @@
+experiment_name: crashbox_opencourant_100_fine5mm
+seed: 42
+n_id_samples: 80
+n_ood_per_regime: 3
+t_end_ms: 35.0
+dt_anim_ms: 2.0
+dt_th_ms: 0.25
+
+geometry:
+  box_length_mm: 240.0
+  box_width_mm: 80.0
+  box_height_mm: 60.0
+  beam_length_mm: 180.0
+  beam_height_mm: 70.0
+  element_size_mm: 5.0
+  n_triggers: 2
+  trigger_depth_mm: 3.0
+
+id_bounds:
+  box_thickness_mm: [1.5, 2.2]
+  beam_thickness_mm: [1.8, 2.5]
+  yield_stress_mpa: [260.0, 420.0]
+  hardening_modulus_mpa: [450.0, 850.0]
+  biquad_c2_shear: [0.38, 0.55]
+  biquad_c3_uniaxial: [0.34, 0.50]
+  biquad_c4_plane_strain: [0.25, 0.36]
+  forming_thinning_max: [0.0, 0.04]
+  tailor_tempered_gradient: [0.0, 0.0]
+  weld_failure_force_kn: [10.0, 18.0]
+  impact_velocity_ms: [10.0, 13.0]
+  impact_angle_deg: [0.0, 2.5]
+  impactor_mass_kg: [75.0, 105.0]
+
+ood_regimes:
+  - name: active_oblique
+    description: Targeted oblique impact runs (5-20 deg) added via closed-loop active learning
+    n_samples: 8
+    overrides:
+      impact_angle_deg: [5.0, 20.0]
+  - name: ood_oblique_buckling
+    description: Held-out oblique impacts (14-18 deg) evaluating V1 frontal-only vs V2 angle-conditioned model
+    n_samples: 3
+    overrides:
+      impact_angle_deg: [14.0, 18.0]
+  - name: ood_weak_welds
+    description: Degraded flange spotweld failure force
+    n_samples: 3
+    overrides:
+      weld_failure_force_kn: [1.8, 2.8]
+  - name: ood_brittle_ahss_fracture
+    description: Monolithic UHSS (/FAIL/BIQUAD c2=0.18, c3=0.15, c4=0.08) triggering brittle shell erosion
+    n_samples: 3
+    overrides:
+      yield_stress_mpa: [950.0, 1150.0]
+      biquad_c2_shear: [0.16, 0.20]
+      biquad_c3_uniaxial: [0.13, 0.17]
+      biquad_c4_plane_strain: [0.070, 0.090]
+  - name: ood_stamped_tailor_tempered
+    description: Bi-zone tailor-tempered hot stamping (ductile front + UHSS martensite rear) with /INISHE thinning & pre-strain
+    n_samples: 3
+    overrides:
+      forming_thinning_max: [0.18, 0.23]
+      tailor_tempered_gradient: [0.85, 0.95]

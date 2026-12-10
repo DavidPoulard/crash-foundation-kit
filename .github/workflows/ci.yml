@@ -1,0 +1,114 @@
+name: CI
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v4
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: uv sync --extra dev
+
+      - name: Lint & format check (ruff)
+        run: |
+          uv run ruff check src tests
+          uv run ruff format --check src tests
+
+      - name: Type check (mypy)
+        run: uv run mypy src
+
+      - name: Run test suite (pytest)
+        run: uv run pytest -v --cov=cfk --cov-report=term-missing
+
+      - name: Run end-to-end demo smoke test
+        run: uv run cfk demo --output-dir /tmp/cfk-ci-demo
+
+  opencourant-solver:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        regime_pattern:
+          - "train_id"
+          - "ood_oblique_buckling"
+          - "ood_brittle_ahss_fracture"
+          - "ood_stamped_tailor_tempered"
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v4
+        with:
+          python-version: "3.12"
+
+      - name: Install package
+        run: uv sync --extra dev
+
+      - name: Download OpenCourant Linux64 binaries
+        run: |
+          mkdir -p /tmp/opencourant
+          URL=$(curl -sS -H "Authorization: Bearer ${{ github.token }}" "https://api.github.com/repos/OpenCourant/OpenCourant/releases?per_page=3" \
+            | python3 -c "import sys, json; rels=json.load(sys.stdin); urls=[a['browser_download_url'] for r in rels for a in r.get('assets',[]) if a['name'].lower()=='opencourant_linux64.zip']; print(urls[0])")
+          echo "Downloading ${URL}"
+          curl -sSL --retry 3 "${URL}" -o /tmp/OpenCourant_linux64.zip
+          unzip -q /tmp/OpenCourant_linux64.zip -d /tmp/opencourant
+
+      - name: Generate smoke decks & solve OpenCourant (${{ matrix.regime_pattern }})
+        run: |
+          uv run cfk generate --config configs/doe_smoke.yaml --output-dir /tmp/ci_smoke
+          STARTER=$(find /tmp/opencourant -name "starter_linux64*" -type f | sort | head -n 1)
+          ENGINE=$(find /tmp/opencourant -name "engine_linux64*" -type f ! -name "*mpi*" | sort | head -n 1)
+          OC_ROOT=$(dirname "$(dirname "${STARTER}")")
+          chmod +x "${STARTER}" "${ENGINE}"
+          RUN_DIR=$(ls -d /tmp/ci_smoke/run_*${{ matrix.regime_pattern }}* | head -n 1)
+          echo "Testing ${RUN_DIR} with ${STARTER} and ${ENGINE}"
+          export OPENRADIOSS_PATH="${OC_ROOT}"
+          export RAD_CFG_PATH="${OC_ROOT}/hm_cfg_files"
+          export LD_LIBRARY_PATH="${OC_ROOT}/extlib/hm_reader/linux64:${OC_ROOT}/extlib/h3d/lib/linux64:${LD_LIBRARY_PATH:-}"
+          export OMP_NUM_THREADS=4
+          cd "${RUN_DIR}"
+          "${STARTER}" -i crashbox_0000.rad -np 1 || {
+            grep -iE "ERROR|WARNING" crashbox_0000.out | head -n 40 || true
+            exit 1
+          }
+          echo "--- Starter warnings & interface diagnostics ---"
+          grep -iE "WARNING|INTER|CONTACT|MASS.*PART" crashbox_0000.out | head -n 40 || true
+          "${ENGINE}" -i crashbox_0001.rad -nt 4 | tee engine.log
+          grep -qi "NORMAL TERMINATION" engine.log || grep -qi "NORMAL TERMINATION" crashbox_0001.out
+          ls -lh crashboxA0* crashboxT01 || true
+          echo "RUN_PATH=${RUN_DIR}" >> "${GITHUB_ENV}"
+          echo "OC_ROOT_PATH=${OC_ROOT}" >> "${GITHUB_ENV}"
+
+      - name: Verify OpenCourant VTK/CSV physical outputs
+        run: |
+          uv run python scripts/inspect_opencourant_run.py "${RUN_PATH}" "${OC_ROOT_PATH}"
+
+      - name: Upload OpenCourant solver outputs & verification plot
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: opencourant-proof-${{ matrix.regime_pattern }}
+          path: |
+            ${{ env.RUN_PATH }}/crashbox_0000.rad
+            ${{ env.RUN_PATH }}/crashbox_0001.rad
+            ${{ env.RUN_PATH }}/crashbox_0000.out
+            ${{ env.RUN_PATH }}/engine.log
+            ${{ env.RUN_PATH }}/crashboxT01*.csv
+            ${{ env.RUN_PATH }}/crashboxA001.vtk
+            ${{ env.RUN_PATH }}/crashboxA009.vtk
+            ${{ env.RUN_PATH }}/proof_opencourant_real.png

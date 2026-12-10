@@ -1,0 +1,58 @@
+Ingesting 400 extra 5 mm OpenCourant runs from /content/raw_roi_400...
+Dataset ready: Total=500 | Train pool=472 (base_id=64, base_ob=8, roiA_id=120, roiA_ob=80, roiB=200) | Held-out eval=28
+
+=== Training N16 (sobol, N=16, dir_cond=False) ===
+  Basis (N=16, r_u=64, r_vm=48, r_ep=24) | Train floor: 3D=0.257 mm, vM=8.1 MPa, ep=0.0019
+  [N16] Seed 11 | Loss=0.18401 | Time=48.6s
+  [N16] Seed 22 | Loss=0.15729 | Time=40.3s
+  [N16] Seed 33 | Loss=0.17893 | Time=39.3s
+  [N16] Seed 44 | Loss=0.22904 | Time=39.9s
+  [N16] Seed 55 | Loss=0.26239 | Time=39.5s
+  >> [N16] ID RMSE=12.22 mm | Intrusion med/mean/max=7.58/11.05/46.16 mm | vM=37.2 MPa | ep=0.0224 | CORA=0.929 | E_ISO=0.880 | Oblique RMSE=24.87 mm (CORA=0.780)
+
+=== Training N32 (sobol, N=32, dir_cond=False) ===
+  Basis (N=32, r_u=64, r_vm=48, r_ep=24) | Train floor: 3D=0.481 mm, vM=11.5 MPa, ep=0.0043
+  [N32] Seed 11 | Loss=0.24781 | Time=48.1s
+  [N32] Seed 22 | Loss=0.18657 | Time=47.7s
+  [N32] Seed 33 | Loss=0.25148 | Time=47.8s
+  [N32] Seed 44 | Loss=0.23082 | Time=47.9s
+  [N32] Seed 55 | Loss=0.21215 | Time=47.9s
+  >> [N32] ID RMSE=10.56 mm | Intrusion med/mean/max=6.01/8.35/34.65 mm | vM=35.4 MPa | ep=0.0217 | CORA=0.939 | E_ISO=0.943 | Oblique RMSE=22.25 mm (CORA=0.817)
+
+=== Training N64 (sobol, N=64, dir_cond=False) ===
+  Basis (N=64, r_u=128, r_vm=64, r_ep=32) | Train floor: 3D=0.359 mm, vM=12.8 MPa, ep=0.0062
+  [N64] Seed 11 | Loss=0.38150 | Time=89.4s
+  [N64] Seed 22 | Loss=0.36022 | Time=89.0s
+  [N64] Seed 33 | Loss=0.33731 | Time=89.2s
+  [N64] Seed 44 | Loss=0.36257 | Time=89.0s
+  [N64] Seed 55 | Loss=0.34550 | Time=89.3s
+  >> [N64] ID RMSE=10.07 mm | Intrusion med/mean/max=4.42/6.42/20.00 mm | vM=35.2 MPa | ep=0.0213 | CORA=0.938 | E_ISO=0.965 | Oblique RMSE=22.54 mm (CORA=0.854)
+
+=== Training N128 (sobol, N=128, dir_cond=False) ===
+  Basis (N=128, r_u=160, r_vm=96, r_ep=48) | Train floor: 3D=0.463 mm, vM=12.0 MPa, ep=0.0060
+  [N128] Seed 11 | Loss=0.37100 | Time=179.2s
+  [N128] Seed 22 | Loss=0.41266 | Time=179.2s
+  [N128] Seed 33 | Loss=0.39862 | Time=178.8s
+  [N128] Seed 44 | Loss=0.37885 | Time=179.0s
+  [N128] Seed 55 | Loss=0.40268 | Time=179.1s
+  >> [N128] ID RMSE=9.24 mm | Intrusion med/mean/max=2.79/4.92/16.93 mm | vM=34.3 MPa | ep=0.0200 | CORA=0.939 | E_ISO=0.973 | Oblique RMSE=22.91 mm (CORA=0.883)
+
+=== Training N256 (active_bifurcation, N=256, dir_cond=True) ===
+  Basis (N=256, r_u=160, r_vm=96, r_ep=48) | Train floor: 3D=0.755 mm, vM=14.4 MPa, ep=0.0083
+  [N256] Seed 11 | Loss=0.36326 | Time=562.7s
+  [N256] Seed 22 | Loss=0.33072 | Time=563.6s
+  [N256] Seed 33 | Loss=0.39590 | Time=563.3s
+  [N256] Seed 44 | Loss=0.42229 | Time=562.4s
+  [N256] Seed 55 | Loss=0.41726 | Time=563.5s
+  >> [N256] ID RMSE=8.03 mm | Intrusion med/mean/max=2.19/3.03/11.15 mm | vM=32.9 MPa | ep=0.0194 | CORA=0.942 | E_ISO=0.981 | Oblique RMSE=13.70 mm (CORA=0.854)
+
+=== Training N472_V3 (active_multi_regime, N=472, dir_cond=True) ===
+  Basis (N=472, r_u=160, r_vm=96, r_ep=48) | Train floor: 3D=1.438 mm, vM=18.0 MPa, ep=0.0102
+  [N472_V3] Seed 11 | Loss=0.48341 | Time=1041.9s
+  [N472_V3] Seed 22 | Loss=0.45963 | Time=1044.0s
+  [N472_V3] Seed 33 | Loss=0.34878 | Time=1044.1s
+  [N472_V3] Seed 44 | Loss=0.32444 | Time=1045.2s
+  [N472_V3] Seed 55 | Loss=0.33796 | Time=1042.8s
+  >> [N472_V3] ID RMSE=7.09 mm | Intrusion med/mean/max=2.50/2.88/8.12 mm | vM=31.9 MPa | ep=0.0184 | CORA=0.951 | E_ISO=0.986 | Oblique RMSE=10.65 mm (CORA=0.875)
+
+ALL V3 TRAINING, SCALING CURVE, AND PLOTS COMPLETED!

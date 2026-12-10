@@ -1,0 +1,103 @@
+name: OpenCourant High-ROI 200-Run 5mm Solver Batch
+
+on:
+  workflow_dispatch:
+    inputs:
+      batch:
+        description: "Surgical 200-run training batch to solve (batch_a or batch_b)"
+        required: true
+        default: "batch_a"
+        type: choice
+        options:
+          - batch_a
+          - batch_b
+
+jobs:
+  solve-shard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v4
+        with:
+          python-version: "3.12"
+
+      - name: Install package
+        run: uv sync --extra dev
+
+      - name: Download OpenCourant Linux64 binaries
+        run: |
+          mkdir -p /tmp/opencourant
+          URL=$(curl -sS -H "Authorization: Bearer ${{ github.token }}" "https://api.github.com/repos/OpenCourant/OpenCourant/releases?per_page=3" \
+            | python3 -c "import sys, json; rels=json.load(sys.stdin); urls=[a['browser_download_url'] for r in rels for a in r.get('assets',[]) if a['name'].lower()=='opencourant_linux64.zip']; print(urls[0])")
+          curl -sSL --retry 3 "${URL}" -o /tmp/OpenCourant_linux64.zip
+          unzip -q /tmp/OpenCourant_linux64.zip -d /tmp/opencourant
+
+      - name: Generate 200 fine-mesh (5 mm) decks & solve shard ${{ matrix.shard }} (10 OpenCourant runs)
+        run: |
+          BATCH="${{ github.event.inputs.batch }}"
+          uv run python scripts/generate_roi_batch.py --config configs/doe_benchmark_100.yaml --batch "${BATCH}" --output-dir "/tmp/doe_${BATCH}"
+
+          STARTER=$(find /tmp/opencourant -name "starter_linux64*" -type f | sort | head -n 1)
+          ENGINE=$(find /tmp/opencourant -name "engine_linux64*" -type f ! -name "*mpi*" | sort | head -n 1)
+          ANIM2VTK=$(find /tmp/opencourant -name "anim_to_vtk*linux*" -type f | sort | head -n 1)
+          TH2CSV=$(find /tmp/opencourant -name "th_to_csv*linux*" -type f | sort | head -n 1)
+          OC_ROOT=$(dirname "$(dirname "${STARTER}")")
+          chmod +x "${STARTER}" "${ENGINE}" "${ANIM2VTK}" "${TH2CSV}"
+
+          export OPENRADIOSS_PATH="${OC_ROOT}"
+          export RAD_CFG_PATH="${OC_ROOT}/hm_cfg_files"
+          export LD_LIBRARY_PATH="${OC_ROOT}/extlib/hm_reader/linux64:${OC_ROOT}/extlib/h3d/lib/linux64:${LD_LIBRARY_PATH:-}"
+          export OMP_NUM_THREADS=4
+
+          mkdir -p /tmp/shard_out
+          RUNS=( /tmp/doe_${BATCH}/roi* )
+          SHARD=${{ matrix.shard }}
+          PASSED=0
+          FAILED=0
+          for idx in "${!RUNS[@]}"; do
+            if (( idx % 20 != SHARD )); then
+              continue
+            fi
+            RD="${RUNS[${idx}]}"
+            RNAME=$(basename "${RD}")
+            echo "=== [${BATCH} Shard ${SHARD}] Solving ${RNAME} (5 mm mesh, 4 threads) ==="
+            if (
+              cd "${RD}"
+              "${STARTER}" -i crashbox_0000.rad -np 1 > starter.log 2>&1 || {
+                grep -iE "ERROR|WARNING" crashbox_0000.out | head -n 40 || true
+                exit 1
+              }
+              "${ENGINE}" -i crashbox_0001.rad -nt 4 > engine.log 2>&1
+              grep -qi "NORMAL TERMINATION" engine.log || { tail -n 30 engine.log; exit 1; }
+              "${TH2CSV}" crashboxT01 > /dev/null
+              for af in crashboxA0*; do
+                [[ "${af}" == *.vtk ]] && continue
+                "${ANIM2VTK}" "${af}" > "${af}.vtk"
+              done
+              mkdir -p "/tmp/shard_out/${RNAME}"
+              cp params.json engine.log crashbox_0000.out crashboxT01*.csv crashboxA0*.vtk "/tmp/shard_out/${RNAME}/"
+              echo "Completed ${RNAME}: $(grep -i 'NORMAL TERMINATION' engine.log | head -n 1)"
+            ); then
+              PASSED=$((PASSED + 1))
+            else
+              echo "WARNING: ${RNAME} failed solver run — skipping cleanly."
+              FAILED=$((FAILED + 1))
+            fi
+          done
+          echo "=== [${BATCH} Shard ${SHARD}] Summary: ${PASSED} passed, ${FAILED} failed ==="
+          test "${PASSED}" -ge 8
+
+      - name: Upload solved shard ${{ matrix.shard }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: opencourant-roi-${{ github.event.inputs.batch }}-shard-${{ matrix.shard }}
+          path: /tmp/shard_out
+          retention-days: 30

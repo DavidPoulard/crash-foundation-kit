@@ -1,0 +1,1996 @@
+{
+  "summary_by_regime": {
+    "id": {
+      "n_runs": 16,
+      "mean_nodal_rmse_mm": 7.086,
+      "mean_von_mises_mae_mpa": 31.87,
+      "mean_plastic_strain_mae": 0.01835,
+      "mean_intrusion_err_mm": 2.885,
+      "mean_force_iso18571": 0.8486,
+      "mean_force_cora": 0.9506,
+      "mean_energy_iso18571": 0.9862,
+      "mode_accuracy_pct": 100.0,
+      "physics_pass_pct": 25.0,
+      "mean_epistemic_unc_mm": 2.817,
+      "fea_escalation_rate_pct": 75.0
+    },
+    "ood_brittle_ahss_fracture": {
+      "n_runs": 3,
+      "mean_nodal_rmse_mm": 17.435,
+      "mean_von_mises_mae_mpa": 62.23,
+      "mean_plastic_strain_mae": 0.01633,
+      "mean_intrusion_err_mm": 19.76,
+      "mean_force_iso18571": 0.7535,
+      "mean_force_cora": 0.9394,
+      "mean_energy_iso18571": 0.8833,
+      "mode_accuracy_pct": 100.0,
+      "physics_pass_pct": 0.0,
+      "mean_epistemic_unc_mm": 4.758,
+      "fea_escalation_rate_pct": 100.0
+    },
+    "ood_oblique_buckling": {
+      "n_runs": 3,
+      "mean_nodal_rmse_mm": 10.65,
+      "mean_von_mises_mae_mpa": 38.56,
+      "mean_plastic_strain_mae": 0.02685,
+      "mean_intrusion_err_mm": 14.328,
+      "mean_force_iso18571": 0.7735,
+      "mean_force_cora": 0.8752,
+      "mean_energy_iso18571": 0.9824,
+      "mode_accuracy_pct": 100.0,
+      "physics_pass_pct": 66.7,
+      "mean_epistemic_unc_mm": 5.302,
+      "fea_escalation_rate_pct": 66.7
+    },
+    "ood_stamped_tailor_tempered": {
+      "n_runs": 3,
+      "mean_nodal_rmse_mm": 9.352,
+      "mean_von_mises_mae_mpa": 41.05,
+      "mean_plastic_strain_mae": 0.01834,
+      "mean_intrusion_err_mm": 8.842,
+      "mean_force_iso18571": 0.7827,
+      "mean_force_cora": 0.9126,
+      "mean_energy_iso18571": 0.9216,
+      "mode_accuracy_pct": 100.0,
+      "physics_pass_pct": 0.0,
+      "mean_epistemic_unc_mm": 2.537,
+      "fea_escalation_rate_pct": 100.0
+    },
+    "ood_weak_welds": {
+      "n_runs": 3,
+      "mean_nodal_rmse_mm": 7.2,
+      "mean_von_mises_mae_mpa": 31.8,
+      "mean_plastic_strain_mae": 0.01798,
+      "mean_intrusion_err_mm": 0.364,
+      "mean_force_iso18571": 0.8605,
+      "mean_force_cora": 0.9528,
+      "mean_energy_iso18571": 0.9836,
+      "mode_accuracy_pct": 100.0,
+      "physics_pass_pct": 0.0,
+      "mean_epistemic_unc_mm": 3.4,
+      "fea_escalation_rate_pct": 100.0
+    }
+  },
+  "runs": [
+    {
+      "run_id": "run_0064_test_id",
+      "split": "test_id",
+      "regime": "id",
+      "nodal_rmse_mm": 4.112,
+      "nodal_max_error_mm": 22.464,
+      "plastic_strain_mae": 0.01259,
+      "von_mises_mae_mpa": 28.16,
+      "intrusion_abs_error_mm": 3.678,
+      "pcf_rel_error_pct": 1.87,
+      "sea_rel_error_pct": 0.15,
+      "force_iso18571": {
+        "overall": 0.8889,
+        "corridor": 0.9568,
+        "phase": 1.0,
+        "magnitude": 0.6585,
+        "slope": 0.8723,
+        "grade": "Good"
+      },
+      "force_cora": {
+        "overall": 0.9652,
+        "corridor": 0.9568,
+        "cross_correlation": 0.9736
+      },
+      "energy_iso18571": {
+        "overall": 0.9931,
+        "corridor": 1.0,
+        "phase": 1.0,
+        "magnitude": 0.9813,
+        "slope": 0.9843,
+        "grade": "Excellent"
+      },
+      "ref_kpis": {
+        "max_intrusion_mm": 57.87,
+        "peak_crushing_force_kn": 153.049,
+        "mean_crushing_force_kn": 75.366,
+        "crush_force_efficiency": 0.4924,
+        "absorbed_energy_kj": 4.3615,
+        "specific_energy_absorption_kj_kg": 2.6389,
+        "failed_weld_fraction": 0.0,
+        "ductile_fracture_fraction": 0.0047,
+        "deformation_mode": "axial_folding"
+      },
+      "pred_kpis": {
+        "max_intrusion_mm": 61.548,
+        "peak_crushing_force_kn": 155.905,
+        "mean_crushing_force_kn": 70.757,
+        "crush_force_efficiency": 0.4538,
+        "absorbed_energy_kj": 4.3549,
+        "specific_energy_absorption_kj_kg": 2.635,
+        "failed_weld_fraction": 0.0,
+        "ductile_fracture_fraction": 0.0,
+        "deformation_mode": "axial_folding"
+      },
+      "mode_match": true,
+      "physics_audit": {
+        "passed": false,
+        "negative_plastic_strain_fraction": 0.0,
+        "stress_yield_violation_fraction": 0.0,
+        "damage_monotonicity_violation_fraction": 0.0,
+        "backing_plate_drift_mm": 0.0,
+        "max_element_stretch_ratio": 1.9859,
+        "warnings": [
+          "Unphysical shell stretch ratio (p99.5=1.99 > 1.65)"
+        ]
+      },
+      "epistemic_uncertainty_mm": 2.51,
+      "escalate_to_fea": true
+    },
+    {
+      "run_id": "run_0065_test_id",
+      "split": "test_id",
+      "regime": "id",
+      "nodal_rmse_mm": 7.965,
+      "nodal_max_error_mm": 52.349,
+      "plastic_strain_mae": 0.02341,
+      "von_mises_mae_mpa": 39.26,
+      "intrusion_abs_error_mm": 3.401,
+      "pcf_rel_error_pct": 0.82,
+      "sea_rel_error_pct": 6.52,
+      "force_iso18571": {
+        "overall": 0.8163,
+        "corridor": 0.9155,
+        "phase": 1.0,
+        "magnitude": 0.5136,
+        "slope": 0.7365,
+        "grade": "Good"
+      },
+      "force_cora": {
+        "overall": 0.9526,
+        "corridor": 0.9155,
+        "cross_correlation": 0.9897
+      },
+      "energy_iso18571": {
+        "overall": 0.9417,
+        "corridor": 0.9412,
+        "phase": 1.0,
+        "magnitude": 0.8635,
+        "slope": 0.9625,
+        "grade": "Excellent"
+      },
+      "ref_kpis": {
+        "max_intrusion_mm": 105.069,
+        "peak_crushing_force_kn": 181.102,
+        "mean_crushing_force_kn": 74.5,
+        "crush_force_efficiency": 0.4114,
+        "absorbed_energy_kj": 7.8276,
+        "specific_energy_absorption_kj_kg": 4.7131,
+        "failed_weld_fraction": 0.0,
+        "ductile_fracture_fraction": 0.0076,
+        "deformation_mode": "axial_folding"
+      },
+      "pred_kpis": {
+        "max_intrusion_mm": 108.47,
+        "peak_crushing_force_kn": 179.614,
+        "mean_crushing_force_kn": 67.457,
+        "crush_force_efficiency": 0.3756,
+        "absorbed_energy_kj": 7.317,
+        "specific_energy_absorption_kj_kg": 4.4057,
+        "failed_weld_fraction": 0.0,
+        "ductile_fracture_fraction": 0.0,
+        "deformation_mode": "axial_folding"
+      },
+      "mode_match": true,
+      "physics_audit": {
+        "passed": false,
+        "negative_plastic_strain_fraction": 0.0,
+        "stress_yield_violation_fraction": 0.0,
+        "damage_monotonicity_violation_fraction": 0.0,
+        "backing_plate_drift_mm": 0.0,
+        "max_element_stretch_ratio": 1.7441,
+        "warnings": [
+          "Unphysical shell stretch ratio (p99.5=1.74 > 1.65)"
+        ]
+      },
+      "epistemic_uncertainty_mm": 5.034,
+      "escalate_to_fea": true
+    },
+    {
+      "run_id": "run_0066_test_id",
+      "split": "test_id",
+      "regime": "id",
+      "nodal_rmse_mm": 19.748,
+      "nodal_max_error_mm": 57.837,
+      "plastic_strain_mae": 0.04624,
+      "von_mises_mae_mpa": 44.08,
+      "intrusion_abs_error_mm": 6.956,
+      "pcf_rel_error_pct": 3.36,
+      "sea_rel_error_pct": 2.28,
+      "force_iso18571": {
+        "overall": 0.8642,
+        "corridor": 0.9447,
+        "phase": 1.0,
+        "magnitude": 0.5713,
+        "slope": 0.8605,
+        "grade": "Good"
+      },
+      "force_cora": {
+        "overall": 0.9519,
+        "corridor": 0.9447,
+        "cross_correlation": 0.959
+      },
+      "energy_iso18571": {
+        "overall": 0.9804,
+        "corridor": 0.9973,
+        "phase": 1.0,
+        "magnitude": 0.9389,
+        "slope": 0.9683,
+        "grade": "Excellent"
+      },
+      "ref_kpis": {
+        "max_intrusion_mm": 50.087,
+        "peak_crushing_force_kn": 219.22,
+        "mean_crushing_force_kn": 119.814,
+        "crush_force_efficiency": 0.5465,
+        "absorbed_energy_kj": 6.0011,
+        "specific_energy_absorption_kj_kg": 3.1277,
+        "failed_weld_fraction": 0.0,
+        "ductile_fracture_fraction": 0.0012,
+        "deformation_mode": "axial_folding"
+      },
+      "pred_kpis": {
+        "max_intrusion_mm": 57.043,
+        "peak_crushing_force_kn": 211.848,
+        "mean_crushing_force_kn": 102.803,
+        "crush_force_efficiency": 0.4853,
+        "absorbed_energy_kj": 5.8643,
+        "specific_energy_absorption_kj_kg": 3.0564,
+        "failed_weld_fraction": 0.0,
+        "ductile_fracture_fraction": 0.0,
+        "deformation_mode": "axial_folding"
+      },
+      "mode_match": true,
+      "physics_audit": {
+        "passed": false,
+        "negative_plastic_strain_fraction": 0.0,
+        "stress_yield_violation_fraction": 0.0,
+        "damage_monotonicity_violation_fraction": 0.0,
+        "backing_plate_drift_mm": 0.0,
+        "max_element_stretch_ratio": 2.3666,
+        "warnings": [
+          "Unphysical shell stretch ratio (p99.5=2.37 > 1.65)"
+        ]
+      },
+      "epistemic_uncertainty_mm": 2.356,
+      "escalate_to_fea": true
+    },
+    {
+      "run_id": "run_0067_test_id",
+      "split": "test_id",
+      "regime": "id",
+      "nodal_rmse_mm": 3.901,
+      "nodal_max_error_mm": 39.429,
+      "plastic_strain_mae": 0.01551,
+      "von_mises_mae_mpa": 26.53,
+      "intrusion_abs_error_mm": 3.42,
+      "pcf_rel_error_pct": 1.3,
+      "sea_rel_error_pct": 2.36,
+      "force_iso18571": {
+        "overall": 0.872,
+        "corridor": 0.9465,
+        "phase": 1.0,
+        "magnitude": 0.6157,
+        "slope": 0.8514,
+        "grade": "Good"
+      },
+      "force_cora": {
+        "overall": 0.9692,
+        "corridor": 0.9465,
+        "cross_correlation": 0.992
+      },
+      "energy_iso18571": {
+        "overall": 0.9866,
+        "corridor": 1.0,
+        "phase": 1.0,
+        "magnitude": 0.9562,
+        "slope": 0.9767,
+        "grade": "Excellent"
+      },
+      "ref_kpis": {
+        "max_intrusion_mm": 73.201,
+        "peak_crushing_force_kn": 126.606,
+        "mean_crushing_force_kn": 63.533,
+        "crush_force_efficiency": 0.5018,
+        "absorbed_energy_kj": 4.6507,
+        "specific_energy_absorption_kj_kg": 3.1459,
+        "failed_weld_fraction": 0.0,
+        "ductile_fracture_fraction": 0.0093,
+        "deformation_mode": "axial_folding"
+      },
+      "pred_kpis": {
+        "max_intrusion_mm": 69.781,
+        "peak_crushing_force_kn": 128.251,
+        "mean_crushing_force_kn": 65.076,
+        "crush_force_efficiency": 0.5074,
+        "absorbed_energy_kj": 4.541,
+        "specific_energy_absorption_kj_kg": 3.0717,
+        "failed_weld_fraction": 0.0,
+        "ductile_fracture_fraction": 0.0,
+        "deformation_mode": "axial_folding"
+      },
+      "mode_match": true,
+      "physics_audit": {
+        "passed": false,
+        "negative_plastic_strain_fraction": 0.0,
+        "stress_yield_violation_fraction": 0.0,
+        "damage_monotonicity_violation_fraction": 0.0,
+        "backing_plate_drift_mm": 0.0,
+        "max_element_stretch_ratio": 2.0012,
+        "warnings": [
+          "Unphysical shell stretch ratio (p99.5=2.00 > 1.65)"
+        ]
+      },
+      "epistemic_uncertainty_mm": 1.548,
+      "escalate_to_fea": true
+    },
+    {
+      "run_id": "run_0068_test_id",
+      "split": "test_id",
+      "regime": "id",
+      "nodal_rmse_mm": 7.407,
+      "nodal_max_error_mm": 133.936,
+      "plastic_strain_mae": 0.01409,
+      "von_mises_mae_mpa": 29.78,
+      "intrusion_abs_error_mm": 1.732,
+      "pcf_rel_error_pct": 3.68,
+      "sea_rel_error_pct": 0.72,
+      "force_iso18571": {
+        "overall": 0.849,
+        "corridor": 0.9157,
+        "phase": 1.0,
+        "magnitude": 0.576,
+        "slope": 0.8377,
+        "grade": "Good"
+      },
+      "force_cora": {
+        "overall": 0.9399,
+        "corridor": 0.9157,
+        "cross_correlation": 0.9642
+      },
+      "energy_iso18571": {
+        "overall": 0.9941,
+        "corridor": 1.0,
+        "phase": 1.0,
+        "magnitude": 0.9832,
+        "slope": 0.9874,
+        "grade": "Excellent"
+      },
+      "ref_kpis": {
+        "max_intrusion_mm": 95.342,
+        "peak_crushing_force_kn": 136.818,
+        "mean_crushing_force_kn": 54.194,
+        "crush_force_efficiency": 0.3961,
+        "absorbed_energy_kj": 5.1669,
+        "specific_energy_absorption_kj_kg": 3.2734,
+        "failed_weld_fraction": 0.0,
+        "ductile_fracture_fraction": 0.0157,
+        "deformation_mode": "axial_folding"
+      },
+      "pred_kpis": {
+        "max_intrusion_mm": 97.074,
+        "peak_crushing_force_kn": 131.789,
+        "mean_crushing_force_kn": 53.611,
+        "crush_force_efficiency": 0.4068,
+        "absorbed_energy_kj": 5.2042,
+        "specific_energy_absorption_kj_kg": 3.2971,
+        "failed_weld_fraction": 0.0,
+        "ductile_fracture_fraction": 0.0,
+        "deformation_mode": "axial_folding"
+      },
+      "mode_match": true,
+      "physics_audit": {
+        "passed": false,
+        "negative_plastic_strain_fraction": 0.0,
+        "stress_yield_violation_fraction": 0.0,
+        "damage_monotonicity_violation_fraction": 0.0,
+        "backing_plate_drift_mm": 0.0,
+        "max_element_stretch_ratio": 5.1094,
+        "warnings": [
+          "Unphysical shell stretch ratio (p99.5=5.11 > 1.65)"
+        ]
+      },
+      "epistemic_uncertainty_mm": 2.478,
+      "escalate_to_fea": true
+    },
+    {
+      "run_id": "run_0069_test_id",
+      "split": "test_id",
+      "regime": "id",
+      "nodal_rmse_mm": 4.927,
+      "nodal_max_error_mm": 22.632,
+      "plastic_strain_mae": 0.01427,
+      "von_mises_mae_mpa": 29.56,
+      "intrusion_abs_error_mm": 0.494,
+      "pcf_rel_error_pct": 0.19,
+      "sea_rel_error_pct": 0.71,
+      "force_iso18571": {
+        "overall": 0.9216,
+        "corridor": 0.975,
+        "phase": 1.0,
+        "magnitude": 0.7057,
+        "slope": 0.9524,
+        "grade": "Good"
+      },
+      "force_cora": {
+        "overall": 0.9842,
+        "corridor": 0.975,
+        "cross_correlation": 0.9934
+      },
+      "energy_iso18571": {
+        "overall": 0.9924,
+        "corridor": 1.0,
+        "phase": 1.0,
+        "magnitude": 0.9755,
+        "slope": 0.9865,
+        "grade": "Excellent"
+      },
+      "ref_kpis": {
+        "max_intrusion_mm": 41.052,
+        "peak_crushing_force_kn": 207.013,
+        "mean_crushing_force_kn": 118.032,
+        "crush_force_efficiency": 0.5702,
+        "absorbed_energy_kj": 4.8454,
+        "specific_energy_absorption_kj_kg": 2.6906,
+        "failed_weld_fraction": 0.0,
+        "ductile_fracture_fraction": 0.0035,
+        "deformation_mode": "axial_folding"
+      },
+      "pred_kpis": {
+        "max_intrusion_mm": 41.546,
+        "peak_crushing_force_kn": 207.405,
+        "mean_crushing_force_kn": 115.796,
+        "crush_force_efficiency": 0.5583,
+        "absorbed_energy_kj": 4.8109,
+        "specific_energy_absorption_kj_kg": 2.6714,
+        "failed_weld_fraction": 0.0,
+        "ductile_fracture_fraction": 0.0,
+        "deformation_mode": "axial_folding"
+      },
+      "mode_match": true,
+      "physics_audit": {
+        "passed": true,
+        "negative_plastic_strain_fraction": 0.0,
+        "stress_yield_violation_fraction": 0.0,
+        "damage_monotonicity_violation_fraction": 0.0,
+        "backing_plate_drift_mm": 0.0,
+        "max_element_stretch_ratio": 1.5069,
+        "warnings": []
+      },
+      "epistemic_uncertainty_mm": 1.664,
+      "escalate_to_fea": false
+    },
+    {
+      "run_id": "run_0070_test_id",
+      "split": "test_id",
+      "regime": "id",
+      "nodal_rmse_mm": 6.645,
+      "nodal_max_error_mm": 64.605,
+      "plastic_strain_mae": 0.01606,
+      "von_mises_mae_mpa": 27.98,
+      "intrusion_abs_error_mm": 2.82,
+      "pcf_rel_error_pct": 2.36,
+      "sea_rel_error_pct": 0.34,
+      "force_iso18571": {
+        "overall": 0.8863,
+        "corridor": 0.9662,
+        "phase": 1.0,
+        "magnitude": 0.6071,
+        "slope": 0.8921,
+        "grade": "Good"
+      },
+      "force_cora": {
+        "overall": 0.9774,
+        "corridor": 0.9662,
+        "cross_correlation": 0.9887
+      },
+      "energy_iso18571": {
+        "overall": 0.9942,
+        "corridor": 1.0,
+        "phase": 1.0,
+        "magnitude": 0.9823,
+        "slope": 0.9885,
+        "grade": "Excellent"
+      },
+      "ref_kpis": {
+        "max_intrusion_mm": 43.8,
+        "peak_crushing_force_kn": 208.061,
+        "mean_crushing_force_kn": 107.305,
+        "crush_force_efficiency": 0.5157,
+        "absorbed_energy_kj": 4.6999,
+        "specific_energy_absorption_kj_kg": 2.6704,
+        "failed_weld_fraction": 0.0,
+        "ductile_fracture_fraction": 0.0012,
+        "deformation_mode": "axial_folding"
+      },
+      "pred_kpis": {
+        "max_intrusion_mm": 40.98,
+        "peak_crushing_force_kn": 212.972,
+        "mean_crushing_force_kn": 115.074,
+        "crush_force_efficiency": 0.5403,
+        "absorbed_energy_kj": 4.7157,
+        "specific_energy_absorption_kj_kg": 2.6794,
+        "failed_weld_fraction": 0.0,
+        "ductile_fracture_fraction": 0.0,
+        "deformation_mode": "axial_folding"
+      },
+      "mode_match": true,
+      "physics_audit": {
+        "passed": true,
+        "negative_plastic_strain_fraction": 0.0,
+        "stress_yield_violation_fraction": 0.0,
+        "damage_monotonicity_violation_fraction": 0.0,
+        "backing_plate_drift_mm": 0.0,
+        "max_element_stretch_ratio": 1.439,
+        "warnings": []
+      },
+      "epistemic_uncertainty_mm": 2.444,
+      "escalate_to_fea": false
+    },
+    {
+      "run_id": "run_0071_test_id",
+      "split": "test_id",
+      "regime": "id",
+      "nodal_rmse_mm": 6.915,
+      "nodal_max_error_mm": 141.06,
+      "plastic_strain_mae": 0.01897,
+      "von_mises_mae_mpa": 34.13,
+      "intrusion_abs_error_mm": 8.125,
+      "pcf_rel_error_pct": 6.03,
+      "sea_rel_error_pct": 1.37,
+      "force_iso18571": {
+        "overall": 0.662,
+        "corridor": 0.8836,
+        "phase": 0.5714,
+        "magnitude": 0.4119,
+        "slope": 0.5597,
+        "grade": "Fair"
+      },
+      "force_cora": {
+        "overall": 0.8542,
+        "corridor": 0.8836,
+        "cross_correlation": 0.8247
+      },
+      "energy_iso18571": {
+        "overall": 0.9893,
+        "corridor": 1.0,
+        "phase": 1.0,
+        "magnitude": 0.9674,
+        "slope": 0.9793,
+        "grade": "Excellent"
+      },
+      "ref_kpis": {
+        "max_intrusion_mm": 125.509,
+        "peak_crushing_force_kn": 123.723,
+        "mean_crushing_force_kn": 60.255,
+        "crush_force_efficiency": 0.487,
+        "absorbed_energy_kj": 7.5625,
+        "specific_energy_absorption_kj_kg": 4.9229,
+        "failed_weld_fraction": 0.0,
+        "ductile_fracture_fraction": 0.0175,
+        "deformation_mode": "axial_folding"
+      },
+      "pred_kpis": {
+        "max_intrusion_mm": 117.384,
+        "peak_crushing_force_kn": 131.183,
+        "mean_crushing_force_kn": 63.545,
+        "crush_force_efficiency": 0.4844,
+        "absorbed_energy_kj": 7.4591,
+        "specific_energy_absorption_kj_kg": 4.8556,
+        "failed_weld_fraction": 0.0,
+        "ductile_fracture_fraction": 0.0,
+        "deformation_mode": "axial_folding"
+      },
+      "mode_match": true,
+      "physics_audit": {
+        "passed": false,
+        "negative_plastic_strain_fraction": 0.0,
+        "stress_yield_violation_fraction": 0.0,
+        "damage_monotonicity_violation_fraction": 0.0,
+        "backing_plate_drift_mm": 0.0,
+        "max_element_stretch_ratio": 3.4157,
+        "warnings": [
+          "Unphysical shell stretch ratio (p99.5=3.42 > 1.65)"
+        ]
+      },
+      "epistemic_uncertainty_mm": 2.821,
+      "escalate_to_fea": true
+    },
+    {
+      "run_id": "run_0072_test_id",
+      "split": "test_id",
+      "regime": "id",
+      "nodal_rmse_mm": 7.384,
+      "nodal_max_error_mm": 112.582,
+      "plastic_strain_mae": 0.01773,
+      "von_mises_mae_mpa": 36.96,
+      "intrusion_abs_error_mm": 3.187,
+      "pcf_rel_error_pct": 3.48,
+      "sea_rel_error_pct": 0.6,
+      "force_iso18571": {
+        "overall": 0.744,
+        "corridor": 0.8573,
+        "phase": 1.0,
+        "magnitude": 0.318,
+        "slope": 0.6875,
+        "grade": "Fair"
+      },
+      "force_cora": {
+        "overall": 0.9049,
+        "corridor": 0.8573,
+        "cross_correlation": 0.9525
+      },
+      "energy_iso18571": {
+        "overall": 0.9885,
+        "corridor": 1.0,
+        "phase": 1.0,
+        "magnitude": 0.9671,
+        "slope": 0.9754,
+        "grade": "Excellent"
+      },
+      "ref_kpis": {
+        "max_intrusion_mm": 90.635,
+        "peak_crushing_force_kn": 181.293,
+        "mean_crushing_force_kn": 71.295,
+        "crush_force_efficiency": 0.3933,
+        "absorbed_energy_kj": 6.4619,
+        "specific_energy_absorption_kj_kg": 3.9481,
+        "failed_weld_fraction": 0.0,
+        "ductile_fracture_fraction": 0.0061,
+        "deformation_mode": "axial_folding"
+      },
+      "pred_kpis": {
+        "max_intrusion_mm": 87.448,
+        "peak_crushing_force_kn": 187.594,
+        "mean_crushing_force_kn": 74.338,
+        "crush_force_efficiency": 0.3963,
+        "absorbed_energy_kj": 6.5007,
+        "specific_energy_absorption_kj_kg": 3.9719,
+        "failed_weld_fraction": 0.0,
+        "ductile_fracture_fraction": 0.0,
+        "deformation_mode": "axial_folding"
+      },
+      "mode_match": true,
+      "physics_audit": {
+        "passed": false,
+        "negative_plastic_strain_fraction": 0.0,
+        "stress_yield_violation_fraction": 0.0,
+        "damage_monotonicity_violation_fraction": 0.0,
+        "backing_plate_drift_mm": 0.0,
+        "max_element_stretch_ratio": 3.5838,
+        "warnings": [
+          "Unphysical shell stretch ratio (p99.5=3.58 > 1.65)"
+        ]
+      },
+      "epistemic_uncertainty_mm": 4.769,
+      "escalate_to_fea": true
+    },
+    {
+      "run_id": "run_0073_test_id",
+      "split": "test_id",
+      "regime": "id",
+      "nodal_rmse_mm": 5.704,
+      "nodal_max_error_mm": 38.121,
+      "plastic_strain_mae": 0.01491,
+      "von_mises_mae_mpa": 25.97,
+      "intrusion_abs_error_mm": 0.425,
+      "pcf_rel_error_pct": 1.97,
+      "sea_rel_error_pct": 2.01,
+      "force_iso18571": {
+        "overall": 0.8692,
+        "corridor": 0.9423,
+        "phase": 1.0,
+        "magnitude": 0.6145,
+        "slope": 0.8469,
+        "grade": "Good"
+      },
+      "force_cora": {
+        "overall": 0.9598,
+        "corridor": 0.9423,
+        "cross_correlation": 0.9772
+      },
+      "energy_iso18571": {
+        "overall": 0.9904,
+        "corridor": 1.0,
+        "phase": 1.0,
+        "magnitude": 0.9685,
+        "slope": 0.9835,
+        "grade": "Excellent"
+      },
+      "ref_kpis": {
+        "max_intrusion_mm": 74.531,
+        "peak_crushing_force_kn": 153.089,
+        "mean_crushing_force_kn": 75.98,
+        "crush_force_efficiency": 0.4963,
+        "absorbed_energy_kj": 5.6628,
+        "specific_energy_absorption_kj_kg": 3.2072,
+        "failed_weld_fraction": 0.0,
+        "ductile_fracture_fraction": 0.0017,
+        "deformation_mode": "axial_folding"
+      },
+      "pred_kpis": {
+        "max_intrusion_mm": 74.106,
+        "peak_crushing_force_kn": 156.098,
+        "mean_crushing_force_kn": 74.878,
+        "crush_force_efficiency": 0.4797,
+        "absorbed_energy_kj": 5.5489,
+        "specific_energy_absorption_kj_kg": 3.1426,
+        "failed_weld_fraction": 0.0,
+        "ductile_fracture_fraction": 0.0,
+        "deformation_mode": "axial_folding"
+      },
+      "mode_match": true,
+      "physics_audit": {
+        "passed": true,
+        "negative_plastic_strain_fraction": 0.0,
+        "stress_yield_violation_fraction": 0.0,
+        "damage_monotonicity_violation_fraction": 0.0,
+        "backing_plate_drift_mm": 0.0,
+        "max_element_stretch_ratio": 1.6414,
+        "warnings": []
+      },
+      "epistemic_uncertainty_mm": 3.75,
+      "escalate_to_fea": false
+    },
+    {
+      "run_id": "run_0074_test_id",
+      "split": "test_id",
+      "regime": "id",
+      "nodal_rmse_mm": 4.407,
+      "nodal_max_error_mm": 30.521,
+      "plastic_strain_mae": 0.01379,
+      "von_mises_mae_mpa": 30.86,
+      "intrusion_abs_error_mm": 1.043,
+      "pcf_rel_error_pct": 0.41,
+      "sea_rel_error_pct": 2.26,
+      "force_iso18571": {
+        "overall": 0.9382,
+        "corridor": 0.9854,
+        "phase": 1.0,
+        "magnitude": 0.7646,
+        "slope": 0.9558,
+        "grade": "Good"
+      },
+      "force_cora": {
+        "overall": 0.988,
+        "corridor": 0.9854,
+        "cross_correlation": 0.9906
+      },
+      "energy_iso18571": {
+        "overall": 0.9891,
+        "corridor": 1.0,
+        "phase": 1.0,
+        "magnitude": 0.9572,
+        "slope": 0.9885,
+        "grade": "Excellent"
+      },
+      "ref_kpis": {
+        "max_intrusion_mm": 58.917,
+        "peak_crushing_force_kn": 205.404,
+        "mean_crushing_force_kn": 95.238,
+        "crush_force_efficiency": 0.4637,
+        "absorbed_energy_kj": 5.6111,
+        "specific_energy_absorption_kj_kg": 3.0913,
+        "failed_weld_fraction": 0.0,
+        "ductile_fracture_fraction": 0.0047,
+        "deformation_mode": "axial_folding"
+      },
+      "pred_kpis": {
+        "max_intrusion_mm": 57.874,
+        "peak_crushing_force_kn": 204.564,
+        "mean_crushing_force_kn": 99.141,
+        "crush_force_efficiency": 0.4846,
+        "absorbed_energy_kj": 5.7377,
+        "specific_energy_absorption_kj_kg": 3.1611,
+        "failed_weld_fraction": 0.0,
+        "ductile_fracture_fraction": 0.0,
+        "deformation_mode": "axial_folding"
+      },
+      "mode_match": true,
+      "physics_audit": {
+        "passed": false,
+        "negative_plastic_strain_fraction": 0.0,
+        "stress_yield_violation_fraction": 0.0,
+        "damage_monotonicity_violation_fraction": 0.0,
+        "backing_plate_drift_mm": 0.0,
+        "max_element_stretch_ratio": 2.1367,
+        "warnings": [
+          "Unphysical shell stretch ratio (p99.5=2.14 > 1.65)"
+        ]
+      },
+      "epistemic_uncertainty_mm": 2.124,
+      "escalate_to_fea": true
+    },
+    {
+      "run_id": "run_0075_test_id",
+      "split": "test_id",
+      "regime": "id",
+      "nodal_rmse_mm": 3.949,
+      "nodal_max_error_mm": 99.28,
+      "plastic_strain_mae": 0.00899,
+      "von_mises_mae_mpa": 24.41,
+      "intrusion_abs_error_mm": 0.18,
+      "pcf_rel_error_pct": 1.42,
+      "sea_rel_error_pct": 0.78,
+      "force_iso18571": {
+        "overall": 0.8771,
+        "corridor": 0.9399,
+        "phase": 1.0,
+        "magnitude": 0.6554,
+        "slope": 0.8504,
+        "grade": "Good"
+      },
+      "force_cora": {
+        "overall": 0.9581,
+        "corridor": 0.9399,
+        "cross_correlation": 0.9763
+      },
+      "energy_iso18571": {
+        "overall": 0.9954,
+        "corridor": 1.0,
+        "phase": 1.0,
+        "magnitude": 0.9864,
+        "slope": 0.9903,
+        "grade": "Excellent"
+      },
+      "ref_kpis": {
+        "max_intrusion_mm": 78.697,
+        "peak_crushing_force_kn": 126.819,
+        "mean_crushing_force_kn": 61.967,
+        "crush_force_efficiency": 0.4886,
+        "absorbed_energy_kj": 4.8766,
+        "specific_energy_absorption_kj_kg": 3.2654,
+        "failed_weld_fraction": 0.0,
+        "ductile_fracture_fraction": 0.0128,
+        "deformation_mode": "axial_folding"
+      },
+      "pred_kpis": {
+        "max_intrusion_mm": 78.517,
+        "peak_crushing_force_kn": 125.02,
+        "mean_crushing_force_kn": 61.625,
+        "crush_force_efficiency": 0.4929,
+        "absorbed_energy_kj": 4.8387,
+        "specific_energy_absorption_kj_kg": 3.24,
+        "failed_weld_fraction": 0.0,
+        "ductile_fracture_fraction": 0.0,
+        "deformation_mode": "axial_folding"
+      },
+      "mode_match": true,
+      "physics_audit": {
+        "passed": false,
+        "negative_plastic_strain_fraction": 0.0,
+        "stress_yield_violation_fraction": 0.0,
+        "damage_monotonicity_violation_fraction": 0.0,
+        "backing_plate_drift_mm": 0.0,
+        "max_element_stretch_ratio": 2.1377,
+        "warnings": [
+          "Unphysical shell stretch ratio (p99.5=2.14 > 1.65)"
+        ]
+      },
+      "epistemic_uncertainty_mm": 1.739,
+      "escalate_to_fea": true
+    },
+    {
+      "run_id": "run_0076_test_id",
+      "split": "test_id",
+      "regime": "id",
+      "nodal_rmse_mm": 7.683,
+      "nodal_max_error_mm": 62.62,
+      "plastic_strain_mae": 0.01844,
+      "von_mises_mae_mpa": 30.36,
+      "intrusion_abs_error_mm": 0.314,
+      "pcf_rel_error_pct": 4.96,
+      "sea_rel_error_pct": 0.71,
+      "force_iso18571": {
+        "overall": 0.8902,
+        "corridor": 0.9561,
+        "phase": 1.0,
+        "magnitude": 0.7209,
+        "slope": 0.818,
+        "grade": "Good"
+      },
+      "force_cora": {
+        "overall": 0.9695,
+        "corridor": 0.9561,
+        "cross_correlation": 0.9828
+      },
+      "energy_iso18571": {
+        "overall": 0.9905,
+        "corridor": 1.0,
+        "phase": 1.0,
+        "magnitude": 0.9781,
+        "slope": 0.9743,
+        "grade": "Excellent"
+      },
+      "ref_kpis": {
+        "max_intrusion_mm": 102.196,
+        "peak_crushing_force_kn": 106.778,
+        "mean_crushing_force_kn": 47.211,
+        "crush_force_efficiency": 0.4421,
+        "absorbed_energy_kj": 4.8248,
+        "specific_energy_absorption_kj_kg": 3.2759,
+        "failed_weld_fraction": 0.0,
+        "ductile_fracture_fraction": 0.0166,
+        "deformation_mode": "axial_folding"
+      },
+      "pred_kpis": {
+        "max_intrusion_mm": 102.51,
+        "peak_crushing_force_kn": 101.482,
+        "mean_crushing_force_kn": 47.4,
+        "crush_force_efficiency": 0.4671,
+        "absorbed_energy_kj": 4.859,
+        "specific_energy_absorption_kj_kg": 3.2991,
+        "failed_weld_fraction": 0.0,
+        "ductile_fracture_fraction": 0.0,
+        "deformation_mode": "axial_folding"
+      },
+      "mode_match": true,
+      "physics_audit": {
+        "passed": false,
+        "negative_plastic_strain_fraction": 0.0,
+        "stress_yield_violation_fraction": 0.0,
+        "damage_monotonicity_violation_fraction": 0.0,
+        "backing_plate_drift_mm": 0.0,
+        "max_element_stretch_ratio": 3.2101,
+        "warnings": [
+          "Unphysical shell stretch ratio (p99.5=3.21 > 1.65)"
+        ]
+      },
+      "epistemic_uncertainty_mm": 2.419,
+      "escalate_to_fea": true
+    },
+    {
+      "run_id": "run_0077_test_id",
+      "split": "test_id",
+      "regime": "id",
+      "nodal_rmse_mm": 5.846,
+      "nodal_max_error_mm": 33.322,
+      "plastic_strain_mae": 0.01817,
+      "von_mises_mae_mpa": 32.57,
+      "intrusion_abs_error_mm": 2.178,
+      "pcf_rel_error_pct": 2.47,
+      "sea_rel_error_pct": 1.82,
+      "force_iso18571": {
+        "overall": 0.9396,
+        "corridor": 0.9886,
+        "phase": 1.0,
+        "magnitude": 0.7747,
+        "slope": 0.9457,
+        "grade": "Good"
+      },
+      "force_cora": {
+        "overall": 0.9832,
+        "corridor": 0.9886,
+        "cross_correlation": 0.9777
+      },
+      "energy_iso18571": {
+        "overall": 0.9911,
+        "corridor": 1.0,
+        "phase": 1.0,
+        "magnitude": 0.9684,
+        "slope": 0.9873,
+        "grade": "Excellent"
+      },
+      "ref_kpis": {
+        "max_intrusion_mm": 42.134,
+        "peak_crushing_force_kn": 238.947,
+        "mean_crushing_force_kn": 136.237,
+        "crush_force_efficiency": 0.5702,
+        "absorbed_energy_kj": 5.7402,
+        "specific_energy_absorption_kj_kg": 3.1569,
+        "failed_weld_fraction": 0.0,
+        "ductile_fracture_fraction": 0.0035,
+        "deformation_mode": "axial_folding"
+      },
+      "pred_kpis": {
+        "max_intrusion_mm": 44.312,
+        "peak_crushing_force_kn": 233.047,
+        "mean_crushing_force_kn": 127.183,
+        "crush_force_efficiency": 0.5457,
+        "absorbed_energy_kj": 5.6357,
+        "specific_energy_absorption_kj_kg": 3.0994,
+        "failed_weld_fraction": 0.0,
+        "ductile_fracture_fraction": 0.0,
+        "deformation_mode": "axial_folding"
+      },
+      "mode_match": true,
+      "physics_audit": {
+        "passed": false,
+        "negative_plastic_strain_fraction": 0.0,
+        "stress_yield_violation_fraction": 0.0,
+        "damage_monotonicity_violation_fraction": 0.0,
+        "backing_plate_drift_mm": 0.0,
+        "max_element_stretch_ratio": 1.8608,
+        "warnings": [
+          "Unphysical shell stretch ratio (p99.5=1.86 > 1.65)"
+        ]
+      },
+      "epistemic_uncertainty_mm": 1.886,
+      "escalate_to_fea": true
+    },
+    {
+      "run_id": "run_0078_test_id",
+      "split": "test_id",
+      "regime": "id",
+      "nodal_rmse_mm": 11.208,
+      "nodal_max_error_mm": 71.464,
+      "plastic_strain_mae": 0.02307,
+      "von_mises_mae_mpa": 35.93,
+      "intrusion_abs_error_mm": 6.949,
+      "pcf_rel_error_pct": 2.14,
+      "sea_rel_error_pct": 3.93,
+      "force_iso18571": {
+        "overall": 0.7002,
+        "corridor": 0.8404,
+        "phase": 1.0,
+        "magnitude": 0.1589,
+        "slope": 0.6614,
+        "grade": "Fair"
+      },
+      "force_cora": {
+        "overall": 0.8951,
+        "corridor": 0.8404,
+        "cross_correlation": 0.9498
+      },
+      "energy_iso18571": {
+        "overall": 0.9708,
+        "corridor": 0.9925,
+        "phase": 1.0,
+        "magnitude": 0.9145,
+        "slope": 0.9546,
+        "grade": "Excellent"
+      },
+      "ref_kpis": {
+        "max_intrusion_mm": 147.973,
+        "peak_crushing_force_kn": 166.124,
+        "mean_crushing_force_kn": 46.525,
+        "crush_force_efficiency": 0.2801,
+        "absorbed_energy_kj": 6.8845,
+        "specific_energy_absorption_kj_kg": 3.943,
+        "failed_weld_fraction": 0.0,
+        "ductile_fracture_fraction": 0.019,
+        "deformation_mode": "axial_folding"
+      },
+      "pred_kpis": {
+        "max_intrusion_mm": 141.024,
+        "peak_crushing_force_kn": 169.671,
+        "mean_crushing_force_kn": 46.897,
+        "crush_force_efficiency": 0.2764,
+        "absorbed_energy_kj": 6.6136,
+        "specific_energy_absorption_kj_kg": 3.7879,
+        "failed_weld_fraction": 0.0,
+        "ductile_fracture_fraction": 0.0,
+        "deformation_mode": "axial_folding"
+      },
+      "mode_match": true,
+      "physics_audit": {
+        "passed": false,
+        "negative_plastic_strain_fraction": 0.0,
+        "stress_yield_violation_fraction": 0.0,
+        "damage_monotonicity_violation_fraction": 0.0,
+        "backing_plate_drift_mm": 0.0,
+        "max_element_stretch_ratio": 3.6674,
+        "warnings": [
+          "Unphysical shell stretch ratio (p99.5=3.67 > 1.65)"
+        ]
+      },
+      "epistemic_uncertainty_mm": 3.849,
+      "escalate_to_fea": true
+    },
+    {
+      "run_id": "run_0079_test_id",
+      "split": "test_id",
+      "regime": "id",
+      "nodal_rmse_mm": 5.581,
+      "nodal_max_error_mm": 28.313,
+      "plastic_strain_mae": 0.01732,
+      "von_mises_mae_mpa": 33.45,
+      "intrusion_abs_error_mm": 1.256,
+      "pcf_rel_error_pct": 1.72,
+      "sea_rel_error_pct": 0.98,
+      "force_iso18571": {
+        "overall": 0.8586,
+        "corridor": 0.9377,
+        "phase": 1.0,
+        "magnitude": 0.5583,
+        "slope": 0.8594,
+        "grade": "Good"
+      },
+      "force_cora": {
+        "overall": 0.9567,
+        "corridor": 0.9377,
+        "cross_correlation": 0.9757
+      },
+      "energy_iso18571": {
+        "overall": 0.9919,
+        "corridor": 1.0,
+        "phase": 1.0,
+        "magnitude": 0.9708,
+        "slope": 0.9888,
+        "grade": "Excellent"
+      },
+      "ref_kpis": {
+        "max_intrusion_mm": 56.194,
+        "peak_crushing_force_kn": 175.928,
+        "mean_crushing_force_kn": 89.779,
+        "crush_force_efficiency": 0.5103,
+        "absorbed_energy_kj": 5.0451,
+        "specific_energy_absorption_kj_kg": 3.0788,
+        "failed_weld_fraction": 0.0,
+        "ductile_fracture_fraction": 0.0052,
+        "deformation_mode": "axial_folding"
+      },
+      "pred_kpis": {
+        "max_intrusion_mm": 54.938,
+        "peak_crushing_force_kn": 178.953,
+        "mean_crushing_force_kn": 90.928,
+        "crush_force_efficiency": 0.5081,
+        "absorbed_energy_kj": 4.9954,
+        "specific_energy_absorption_kj_kg": 3.0485,
+        "failed_weld_fraction": 0.0,
+        "ductile_fracture_fraction": 0.0,
+        "deformation_mode": "axial_folding"
+      },
+      "mode_match": true,
+      "physics_audit": {
+        "passed": true,
+        "negative_plastic_strain_fraction": 0.0,
+        "stress_yield_violation_fraction": 0.0,
+        "damage_monotonicity_violation_fraction": 0.0,
+        "backing_plate_drift_mm": 0.0,
+        "max_element_stretch_ratio": 1.3398,
+        "warnings": []
+      },
+      "epistemic_uncertainty_mm": 3.674,
+      "escalate_to_fea": false
+    },
+    {
+      "run_id": "run_0088_ood_oblique_buckling",
+      "split": "ood",
+      "regime": "ood_oblique_buckling",
+      "nodal_rmse_mm": 8.143,
+      "nodal_max_error_mm": 33.25,
+      "plastic_strain_mae": 0.01869,
+      "von_mises_mae_mpa": 38.9,
+      "intrusion_abs_error_mm": 8.864,
+      "pcf_rel_error_pct": 3.83,
+      "sea_rel_error_pct": 1.97,
+      "force_iso18571": {
+        "overall": 0.7517,
+        "corridor": 0.8793,
+        "phase": 0.6786,
+        "magnitude": 0.4352,
+        "slope": 0.8863,
+        "grade": "Fair"
+      },
+      "force_cora": {
+        "overall": 0.8447,
+        "corridor": 0.8793,
+        "cross_correlation": 0.8101
+      },
+      "energy_iso18571": {
+        "overall": 0.9827,
+        "corridor": 1.0,
+        "phase": 1.0,
+        "magnitude": 0.9515,
+        "slope": 0.9619,
+        "grade": "Excellent"
+      },
+      "ref_kpis": {
+        "max_intrusion_mm": 60.019,
+        "peak_crushing_force_kn": 129.637,
+        "mean_crushing_force_kn": 92.062,
+        "crush_force_efficiency": 0.7101,
+        "absorbed_energy_kj": 5.5254,
+        "specific_energy_absorption_kj_kg": 3.4274,
+        "failed_weld_fraction": 0.0,
+        "ductile_fracture_fraction": 0.0096,
+        "deformation_mode": "global_buckling"
+      },
+      "pred_kpis": {
+        "max_intrusion_mm": 68.883,
+        "peak_crushing_force_kn": 124.678,
+        "mean_crushing_force_kn": 81.797,
+        "crush_force_efficiency": 0.6561,
+        "absorbed_energy_kj": 5.6344,
+        "specific_energy_absorption_kj_kg": 3.495,
+        "failed_weld_fraction": 0.0,
+        "ductile_fracture_fraction": 0.0,
+        "deformation_mode": "global_buckling"
+      },
+      "mode_match": true,
+      "physics_audit": {
+        "passed": true,
+        "negative_plastic_strain_fraction": 0.0,
+        "stress_yield_violation_fraction": 0.0,
+        "damage_monotonicity_violation_fraction": 0.0,
+        "backing_plate_drift_mm": 0.0,
+        "max_element_stretch_ratio": 1.4823,
+        "warnings": []
+      },
+      "epistemic_uncertainty_mm": 3.606,
+      "escalate_to_fea": false
+    },
+    {
+      "run_id": "run_0089_ood_oblique_buckling",
+      "split": "ood",
+      "regime": "ood_oblique_buckling",
+      "nodal_rmse_mm": 9.978,
+      "nodal_max_error_mm": 86.456,
+      "plastic_strain_mae": 0.03108,
+      "von_mises_mae_mpa": 35.6,
+      "intrusion_abs_error_mm": 10.299,
+      "pcf_rel_error_pct": 4.78,
+      "sea_rel_error_pct": 1.29,
+      "force_iso18571": {
+        "overall": 0.9216,
+        "corridor": 0.9767,
+        "phase": 1.0,
+        "magnitude": 0.7668,
+        "slope": 0.8877,
+        "grade": "Good"
+      },
+      "force_cora": {
+        "overall": 0.9776,
+        "corridor": 0.9767,
+        "cross_correlation": 0.9785
+      },
+      "energy_iso18571": {
+        "overall": 0.993,
+        "corridor": 1.0,
+        "phase": 1.0,
+        "magnitude": 0.9729,
+        "slope": 0.9922,
+        "grade": "Excellent"
+      },
+      "ref_kpis": {
+        "max_intrusion_mm": 53.497,
+        "peak_crushing_force_kn": 160.325,
+        "mean_crushing_force_kn": 122.99,
+        "crush_force_efficiency": 0.7671,
+        "absorbed_energy_kj": 6.5796,
+        "specific_energy_absorption_kj_kg": 3.5622,
+        "failed_weld_fraction": 0.0,
+        "ductile_fracture_fraction": 0.0093,
+        "deformation_mode": "global_buckling"
+      },
+      "pred_kpis": {
+        "max_intrusion_mm": 63.796,
+        "peak_crushing_force_kn": 152.654,
+        "mean_crushing_force_kn": 104.467,
+        "crush_force_efficiency": 0.6843,
+        "absorbed_energy_kj": 6.6646,
+        "specific_energy_absorption_kj_kg": 3.6082,
+        "failed_weld_fraction": 0.0,
+        "ductile_fracture_fraction": 0.0,
+        "deformation_mode": "global_buckling"
+      },
+      "mode_match": true,
+      "physics_audit": {
+        "passed": false,
+        "negative_plastic_strain_fraction": 0.0,
+        "stress_yield_violation_fraction": 0.0,
+        "damage_monotonicity_violation_fraction": 0.0,
+        "backing_plate_drift_mm": 0.0,
+        "max_element_stretch_ratio": 1.934,
+        "warnings": [
+          "Unphysical shell stretch ratio (p99.5=1.93 > 1.65)"
+        ]
+      },
+      "epistemic_uncertainty_mm": 4.145,
+      "escalate_to_fea": true
+    },
+    {
+      "run_id": "run_0090_ood_oblique_buckling",
+      "split": "ood",
+      "regime": "ood_oblique_buckling",
+      "nodal_rmse_mm": 13.83,
+      "nodal_max_error_mm": 50.172,
+      "plastic_strain_mae": 0.03078,
+      "von_mises_mae_mpa": 41.18,
+      "intrusion_abs_error_mm": 23.821,
+      "pcf_rel_error_pct": 1.48,
+      "sea_rel_error_pct": 2.19,
+      "force_iso18571": {
+        "overall": 0.6471,
+        "corridor": 0.8792,
+        "phase": 0.5357,
+        "magnitude": 0.1917,
+        "slope": 0.7497,
+        "grade": "Fair"
+      },
+      "force_cora": {
+        "overall": 0.8033,
+        "corridor": 0.8792,
+        "cross_correlation": 0.7275
+      },
+      "energy_iso18571": {
+        "overall": 0.9715,
+        "corridor": 1.0,
+        "phase": 0.9643,
+        "magnitude": 0.9517,
+        "slope": 0.9418,
+        "grade": "Excellent"
+      },
+      "ref_kpis": {
+        "max_intrusion_mm": 48.05,
+        "peak_crushing_force_kn": 139.514,
+        "mean_crushing_force_kn": 121.66,
+        "crush_force_efficiency": 0.872,
+        "absorbed_energy_kj": 5.8458,
+        "specific_energy_absorption_kj_kg": 3.3514,
+        "failed_weld_fraction": 0.0,
+        "ductile_fracture_fraction": 0.0108,
+        "deformation_mode": "global_buckling"
+      },
+      "pred_kpis": {
+        "max_intrusion_mm": 71.871,
+        "peak_crushing_force_kn": 137.45,
+        "mean_crushing_force_kn": 83.115,
+        "crush_force_efficiency": 0.6047,
+        "absorbed_energy_kj": 5.9736,
+        "specific_energy_absorption_kj_kg": 3.4247,
+        "failed_weld_fraction": 0.0,
+        "ductile_fracture_fraction": 0.0,
+        "deformation_mode": "global_buckling"
+      },
+      "mode_match": true,
+      "physics_audit": {
+        "passed": true,
+        "negative_plastic_strain_fraction": 0.0,
+        "stress_yield_violation_fraction": 0.0,
+        "damage_monotonicity_violation_fraction": 0.0,
+        "backing_plate_drift_mm": 0.0,
+        "max_element_stretch_ratio": 1.4998,
+        "warnings": []
+      },
+      "epistemic_uncertainty_mm": 8.156,
+      "escalate_to_fea": true
+    },
+    {
+      "run_id": "run_0091_ood_weak_welds",
+      "split": "ood",
+      "regime": "ood_weak_welds",
+      "nodal_rmse_mm": 4.784,
+      "nodal_max_error_mm": 105.51,
+      "plastic_strain_mae": 0.01507,
+      "von_mises_mae_mpa": 27.43,
+      "intrusion_abs_error_mm": 0.393,
+      "pcf_rel_error_pct": 0.22,
+      "sea_rel_error_pct": 3.03,
+      "force_iso18571": {
+        "overall": 0.8721,
+        "corridor": 0.9401,
+        "phase": 1.0,
+        "magnitude": 0.6146,
+        "slope": 0.8657,
+        "grade": "Good"
+      },
+      "force_cora": {
+        "overall": 0.9603,
+        "corridor": 0.9401,
+        "cross_correlation": 0.9806
+      },
+      "energy_iso18571": {
+        "overall": 0.9767,
+        "corridor": 0.997,
+        "phase": 1.0,
+        "magnitude": 0.9223,
+        "slope": 0.967,
+        "grade": "Excellent"
+      },
+      "ref_kpis": {
+        "max_intrusion_mm": 92.506,
+        "peak_crushing_force_kn": 136.689,
+        "mean_crushing_force_kn": 53.816,
+        "crush_force_efficiency": 0.3937,
+        "absorbed_energy_kj": 4.9783,
+        "specific_energy_absorption_kj_kg": 3.0888,
+        "failed_weld_fraction": 0.0,
+        "ductile_fracture_fraction": 0.0137,
+        "deformation_mode": "axial_folding"
+      },
+      "pred_kpis": {
+        "max_intrusion_mm": 92.113,
+        "peak_crushing_force_kn": 136.382,
+        "mean_crushing_force_kn": 55.685,
+        "crush_force_efficiency": 0.4083,
+        "absorbed_energy_kj": 5.1293,
+        "specific_energy_absorption_kj_kg": 3.1825,
+        "failed_weld_fraction": 0.0,
+        "ductile_fracture_fraction": 0.0,
+        "deformation_mode": "axial_folding"
+      },
+      "mode_match": true,
+      "physics_audit": {
+        "passed": false,
+        "negative_plastic_strain_fraction": 0.0,
+        "stress_yield_violation_fraction": 0.0,
+        "damage_monotonicity_violation_fraction": 0.0,
+        "backing_plate_drift_mm": 0.0,
+        "max_element_stretch_ratio": 3.8413,
+        "warnings": [
+          "Unphysical shell stretch ratio (p99.5=3.84 > 1.65)"
+        ]
+      },
+      "epistemic_uncertainty_mm": 2.626,
+      "escalate_to_fea": true
+    },
+    {
+      "run_id": "run_0092_ood_weak_welds",
+      "split": "ood",
+      "regime": "ood_weak_welds",
+      "nodal_rmse_mm": 8.756,
+      "nodal_max_error_mm": 36.019,
+      "plastic_strain_mae": 0.02108,
+      "von_mises_mae_mpa": 37.6,
+      "intrusion_abs_error_mm": 0.382,
+      "pcf_rel_error_pct": 0.21,
+      "sea_rel_error_pct": 3.08,
+      "force_iso18571": {
+        "overall": 0.8818,
+        "corridor": 0.9551,
+        "phase": 1.0,
+        "magnitude": 0.6351,
+        "slope": 0.8637,
+        "grade": "Good"
+      },
+      "force_cora": {
+        "overall": 0.9681,
+        "corridor": 0.9551,
+        "cross_correlation": 0.9811
+      },
+      "energy_iso18571": {
+        "overall": 0.9838,
+        "corridor": 1.0,
+        "phase": 1.0,
+        "magnitude": 0.9393,
+        "slope": 0.9798,
+        "grade": "Excellent"
+      },
+      "ref_kpis": {
+        "max_intrusion_mm": 73.511,
+        "peak_crushing_force_kn": 197.678,
+        "mean_crushing_force_kn": 95.566,
+        "crush_force_efficiency": 0.4834,
+        "absorbed_energy_kj": 7.0251,
+        "specific_energy_absorption_kj_kg": 4.1871,
+        "failed_weld_fraction": 0.0,
+        "ductile_fracture_fraction": 0.0,
+        "deformation_mode": "axial_folding"
+      },
+      "pred_kpis": {
+        "max_intrusion_mm": 73.893,
+        "peak_crushing_force_kn": 198.102,
+        "mean_crushing_force_kn": 92.143,
+        "crush_force_efficiency": 0.4651,
+        "absorbed_energy_kj": 6.8087,
+        "specific_energy_absorption_kj_kg": 4.0581,
+        "failed_weld_fraction": 0.0,
+        "ductile_fracture_fraction": 0.0,
+        "deformation_mode": "axial_folding"
+      },
+      "mode_match": true,
+      "physics_audit": {
+        "passed": false,
+        "negative_plastic_strain_fraction": 0.0,
+        "stress_yield_violation_fraction": 0.0,
+        "damage_monotonicity_violation_fraction": 0.0,
+        "backing_plate_drift_mm": 0.0,
+        "max_element_stretch_ratio": 1.6691,
+        "warnings": [
+          "Unphysical shell stretch ratio (p99.5=1.67 > 1.65)"
+        ]
+      },
+      "epistemic_uncertainty_mm": 3.895,
+      "escalate_to_fea": true
+    },
+    {
+      "run_id": "run_0093_ood_weak_welds",
+      "split": "ood",
+      "regime": "ood_weak_welds",
+      "nodal_rmse_mm": 8.06,
+      "nodal_max_error_mm": 74.032,
+      "plastic_strain_mae": 0.0178,
+      "von_mises_mae_mpa": 30.36,
+      "intrusion_abs_error_mm": 0.317,
+      "pcf_rel_error_pct": 1.92,
+      "sea_rel_error_pct": 1.23,
+      "force_iso18571": {
+        "overall": 0.8275,
+        "corridor": 0.9056,
+        "phase": 1.0,
+        "magnitude": 0.5096,
+        "slope": 0.8168,
+        "grade": "Good"
+      },
+      "force_cora": {
+        "overall": 0.9301,
+        "corridor": 0.9056,
+        "cross_correlation": 0.9546
+      },
+      "energy_iso18571": {
+        "overall": 0.9903,
+        "corridor": 1.0,
+        "phase": 1.0,
+        "magnitude": 0.97,
+        "slope": 0.9814,
+        "grade": "Excellent"
+      },
+      "ref_kpis": {
+        "max_intrusion_mm": 89.367,
+        "peak_crushing_force_kn": 181.116,
+        "mean_crushing_force_kn": 75.506,
+        "crush_force_efficiency": 0.4169,
+        "absorbed_energy_kj": 6.7477,
+        "specific_energy_absorption_kj_kg": 3.6474,
+        "failed_weld_fraction": 0.0,
+        "ductile_fracture_fraction": 0.0087,
+        "deformation_mode": "axial_folding"
+      },
+      "pred_kpis": {
+        "max_intrusion_mm": 89.684,
+        "peak_crushing_force_kn": 184.592,
+        "mean_crushing_force_kn": 74.313,
+        "crush_force_efficiency": 0.4026,
+        "absorbed_energy_kj": 6.6647,
+        "specific_energy_absorption_kj_kg": 3.6025,
+        "failed_weld_fraction": 0.0,
+        "ductile_fracture_fraction": 0.0,
+        "deformation_mode": "axial_folding"
+      },
+      "mode_match": true,
+      "physics_audit": {
+        "passed": false,
+        "negative_plastic_strain_fraction": 0.0,
+        "stress_yield_violation_fraction": 0.0,
+        "damage_monotonicity_violation_fraction": 0.0,
+        "backing_plate_drift_mm": 0.0,
+        "max_element_stretch_ratio": 2.6118,
+        "warnings": [
+          "Unphysical shell stretch ratio (p99.5=2.61 > 1.65)"
+        ]
+      },
+      "epistemic_uncertainty_mm": 3.68,
+      "escalate_to_fea": true
+    },
+    {
+      "run_id": "run_0094_ood_brittle_ahss_fracture",
+      "split": "ood",
+      "regime": "ood_brittle_ahss_fracture",
+      "nodal_rmse_mm": 24.423,
+      "nodal_max_error_mm": 184.211,
+      "plastic_strain_mae": 0.01458,
+      "von_mises_mae_mpa": 69.05,
+      "intrusion_abs_error_mm": 26.581,
+      "pcf_rel_error_pct": 3.78,
+      "sea_rel_error_pct": 2.02,
+      "force_iso18571": {
+        "overall": 0.7424,
+        "corridor": 0.921,
+        "phase": 1.0,
+        "magnitude": 0.1288,
+        "slope": 0.7413,
+        "grade": "Fair"
+      },
+      "force_cora": {
+        "overall": 0.9447,
+        "corridor": 0.921,
+        "cross_correlation": 0.9685
+      },
+      "energy_iso18571": {
+        "overall": 0.8912,
+        "corridor": 0.8833,
+        "phase": 1.0,
+        "magnitude": 0.8076,
+        "slope": 0.8819,
+        "grade": "Good"
+      },
+      "ref_kpis": {
+        "max_intrusion_mm": 119.404,
+        "peak_crushing_force_kn": 347.37,
+        "mean_crushing_force_kn": 44.56,
+        "crush_force_efficiency": 0.1283,
+        "absorbed_energy_kj": 5.3207,
+        "specific_energy_absorption_kj_kg": 3.1855,
+        "failed_weld_fraction": 0.0,
+        "ductile_fracture_fraction": 0.0149,
+        "deformation_mode": "axial_folding"
+      },
+      "pred_kpis": {
+        "max_intrusion_mm": 92.823,
+        "peak_crushing_force_kn": 334.243,
+        "mean_crushing_force_kn": 56.165,
+        "crush_force_efficiency": 0.168,
+        "absorbed_energy_kj": 5.2134,
+        "specific_energy_absorption_kj_kg": 3.1212,
+        "failed_weld_fraction": 0.0,
+        "ductile_fracture_fraction": 0.0,
+        "deformation_mode": "axial_folding"
+      },
+      "mode_match": true,
+      "physics_audit": {
+        "passed": false,
+        "negative_plastic_strain_fraction": 0.0,
+        "stress_yield_violation_fraction": 0.0,
+        "damage_monotonicity_violation_fraction": 0.0,
+        "backing_plate_drift_mm": 0.0,
+        "max_element_stretch_ratio": 5.8652,
+        "warnings": [
+          "Unphysical shell stretch ratio (p99.5=5.87 > 1.65)"
+        ]
+      },
+      "epistemic_uncertainty_mm": 5.876,
+      "escalate_to_fea": true
+    },
+    {
+      "run_id": "run_0095_ood_brittle_ahss_fracture",
+      "split": "ood",
+      "regime": "ood_brittle_ahss_fracture",
+      "nodal_rmse_mm": 19.681,
+      "nodal_max_error_mm": 166.871,
+      "plastic_strain_mae": 0.01672,
+      "von_mises_mae_mpa": 72.86,
+      "intrusion_abs_error_mm": 23.91,
+      "pcf_rel_error_pct": 6.32,
+      "sea_rel_error_pct": 14.46,
+      "force_iso18571": {
+        "overall": 0.6355,
+        "corridor": 0.8686,
+        "phase": 1.0,
+        "magnitude": 0.0,
+        "slope": 0.4402,
+        "grade": "Fair"
+      },
+      "force_cora": {
+        "overall": 0.9036,
+        "corridor": 0.8686,
+        "cross_correlation": 0.9387
+      },
+      "energy_iso18571": {
+        "overall": 0.7656,
+        "corridor": 0.6251,
+        "phase": 1.0,
+        "magnitude": 0.6775,
+        "slope": 0.9003,
+        "grade": "Fair"
+      },
+      "ref_kpis": {
+        "max_intrusion_mm": 81.763,
+        "peak_crushing_force_kn": 402.345,
+        "mean_crushing_force_kn": 57.173,
+        "crush_force_efficiency": 0.1421,
+        "absorbed_energy_kj": 4.6747,
+        "specific_energy_absorption_kj_kg": 2.6404,
+        "failed_weld_fraction": 0.0,
+        "ductile_fracture_fraction": 0.0085,
+        "deformation_mode": "axial_folding"
+      },
+      "pred_kpis": {
+        "max_intrusion_mm": 57.853,
+        "peak_crushing_force_kn": 376.922,
+        "mean_crushing_force_kn": 92.488,
+        "crush_force_efficiency": 0.2454,
+        "absorbed_energy_kj": 5.3507,
+        "specific_energy_absorption_kj_kg": 3.0223,
+        "failed_weld_fraction": 0.0,
+        "ductile_fracture_fraction": 0.0,
+        "deformation_mode": "axial_folding"
+      },
+      "mode_match": true,
+      "physics_audit": {
+        "passed": false,
+        "negative_plastic_strain_fraction": 0.0,
+        "stress_yield_violation_fraction": 0.0,
+        "damage_monotonicity_violation_fraction": 0.0,
+        "backing_plate_drift_mm": 0.0,
+        "max_element_stretch_ratio": 2.8652,
+        "warnings": [
+          "Unphysical shell stretch ratio (p99.5=2.87 > 1.65)"
+        ]
+      },
+      "epistemic_uncertainty_mm": 4.744,
+      "escalate_to_fea": true
+    },
+    {
+      "run_id": "run_0096_ood_brittle_ahss_fracture",
+      "split": "ood",
+      "regime": "ood_brittle_ahss_fracture",
+      "nodal_rmse_mm": 8.2,
+      "nodal_max_error_mm": 33.257,
+      "plastic_strain_mae": 0.01768,
+      "von_mises_mae_mpa": 44.78,
+      "intrusion_abs_error_mm": 8.788,
+      "pcf_rel_error_pct": 17.24,
+      "sea_rel_error_pct": 1.44,
+      "force_iso18571": {
+        "overall": 0.8825,
+        "corridor": 0.9847,
+        "phase": 1.0,
+        "magnitude": 0.598,
+        "slope": 0.8451,
+        "grade": "Good"
+      },
+      "force_cora": {
+        "overall": 0.97,
+        "corridor": 0.9847,
+        "cross_correlation": 0.9553
+      },
+      "energy_iso18571": {
+        "overall": 0.9932,
+        "corridor": 1.0,
+        "phase": 1.0,
+        "magnitude": 0.973,
+        "slope": 0.9933,
+        "grade": "Excellent"
+      },
+      "ref_kpis": {
+        "max_intrusion_mm": 20.959,
+        "peak_crushing_force_kn": 454.402,
+        "mean_crushing_force_kn": 208.907,
+        "crush_force_efficiency": 0.4597,
+        "absorbed_energy_kj": 4.3785,
+        "specific_energy_absorption_kj_kg": 2.3085,
+        "failed_weld_fraction": 0.0,
+        "ductile_fracture_fraction": 0.0012,
+        "deformation_mode": "axial_folding"
+      },
+      "pred_kpis": {
+        "max_intrusion_mm": 29.747,
+        "peak_crushing_force_kn": 376.058,
+        "mean_crushing_force_kn": 149.304,
+        "crush_force_efficiency": 0.397,
+        "absorbed_energy_kj": 4.4414,
+        "specific_energy_absorption_kj_kg": 2.3417,
+        "failed_weld_fraction": 0.0,
+        "ductile_fracture_fraction": 0.0,
+        "deformation_mode": "axial_folding"
+      },
+      "mode_match": true,
+      "physics_audit": {
+        "passed": false,
+        "negative_plastic_strain_fraction": 0.0,
+        "stress_yield_violation_fraction": 0.0,
+        "damage_monotonicity_violation_fraction": 0.0,
+        "backing_plate_drift_mm": 0.0,
+        "max_element_stretch_ratio": 2.263,
+        "warnings": [
+          "Unphysical shell stretch ratio (p99.5=2.26 > 1.65)"
+        ]
+      },
+      "epistemic_uncertainty_mm": 3.654,
+      "escalate_to_fea": true
+    },
+    {
+      "run_id": "run_0097_ood_stamped_tailor_tempered",
+      "split": "ood",
+      "regime": "ood_stamped_tailor_tempered",
+      "nodal_rmse_mm": 11.815,
+      "nodal_max_error_mm": 75.658,
+      "plastic_strain_mae": 0.0251,
+      "von_mises_mae_mpa": 48.64,
+      "intrusion_abs_error_mm": 8.304,
+      "pcf_rel_error_pct": 4.03,
+      "sea_rel_error_pct": 4.58,
+      "force_iso18571": {
+        "overall": 0.7374,
+        "corridor": 0.7981,
+        "phase": 1.0,
+        "magnitude": 0.3241,
+        "slope": 0.7665,
+        "grade": "Fair"
+      },
+      "force_cora": {
+        "overall": 0.8671,
+        "corridor": 0.7981,
+        "cross_correlation": 0.936
+      },
+      "energy_iso18571": {
+        "overall": 0.9413,
+        "corridor": 0.9564,
+        "phase": 1.0,
+        "magnitude": 0.867,
+        "slope": 0.9265,
+        "grade": "Excellent"
+      },
+      "ref_kpis": {
+        "max_intrusion_mm": 100.275,
+        "peak_crushing_force_kn": 132.942,
+        "mean_crushing_force_kn": 65.13,
+        "crush_force_efficiency": 0.4899,
+        "absorbed_energy_kj": 6.5309,
+        "specific_energy_absorption_kj_kg": 3.9559,
+        "failed_weld_fraction": 0.0,
+        "ductile_fracture_fraction": 0.0152,
+        "deformation_mode": "axial_folding"
+      },
+      "pred_kpis": {
+        "max_intrusion_mm": 108.579,
+        "peak_crushing_force_kn": 138.297,
+        "mean_crushing_force_kn": 57.394,
+        "crush_force_efficiency": 0.415,
+        "absorbed_energy_kj": 6.2318,
+        "specific_energy_absorption_kj_kg": 3.7747,
+        "failed_weld_fraction": 0.0,
+        "ductile_fracture_fraction": 0.0,
+        "deformation_mode": "axial_folding"
+      },
+      "mode_match": true,
+      "physics_audit": {
+        "passed": false,
+        "negative_plastic_strain_fraction": 0.0,
+        "stress_yield_violation_fraction": 0.0,
+        "damage_monotonicity_violation_fraction": 0.0,
+        "backing_plate_drift_mm": 0.0,
+        "max_element_stretch_ratio": 5.1616,
+        "warnings": [
+          "Unphysical shell stretch ratio (p99.5=5.16 > 1.65)"
+        ]
+      },
+      "epistemic_uncertainty_mm": 2.886,
+      "escalate_to_fea": true
+    },
+    {
+      "run_id": "run_0098_ood_stamped_tailor_tempered",
+      "split": "ood",
+      "regime": "ood_stamped_tailor_tempered",
+      "nodal_rmse_mm": 5.371,
+      "nodal_max_error_mm": 36.799,
+      "plastic_strain_mae": 0.0123,
+      "von_mises_mae_mpa": 37.15,
+      "intrusion_abs_error_mm": 4.076,
+      "pcf_rel_error_pct": 5.4,
+      "sea_rel_error_pct": 0.84,
+      "force_iso18571": {
+        "overall": 0.8757,
+        "corridor": 0.9474,
+        "phase": 1.0,
+        "magnitude": 0.6042,
+        "slope": 0.8794,
+        "grade": "Good"
+      },
+      "force_cora": {
+        "overall": 0.9633,
+        "corridor": 0.9474,
+        "cross_correlation": 0.9792
+      },
+      "energy_iso18571": {
+        "overall": 0.9859,
+        "corridor": 0.9998,
+        "phase": 1.0,
+        "magnitude": 0.9582,
+        "slope": 0.972,
+        "grade": "Excellent"
+      },
+      "ref_kpis": {
+        "max_intrusion_mm": 65.632,
+        "peak_crushing_force_kn": 159.247,
+        "mean_crushing_force_kn": 68.447,
+        "crush_force_efficiency": 0.4298,
+        "absorbed_energy_kj": 4.4923,
+        "specific_energy_absorption_kj_kg": 2.5801,
+        "failed_weld_fraction": 0.0,
+        "ductile_fracture_fraction": 0.002,
+        "deformation_mode": "axial_folding"
+      },
+      "pred_kpis": {
+        "max_intrusion_mm": 61.556,
+        "peak_crushing_force_kn": 167.843,
+        "mean_crushing_force_kn": 73.589,
+        "crush_force_efficiency": 0.4384,
+        "absorbed_energy_kj": 4.5299,
+        "specific_energy_absorption_kj_kg": 2.6017,
+        "failed_weld_fraction": 0.0,
+        "ductile_fracture_fraction": 0.0,
+        "deformation_mode": "axial_folding"
+      },
+      "mode_match": true,
+      "physics_audit": {
+        "passed": false,
+        "negative_plastic_strain_fraction": 0.0,
+        "stress_yield_violation_fraction": 0.0,
+        "damage_monotonicity_violation_fraction": 0.0,
+        "backing_plate_drift_mm": 0.0,
+        "max_element_stretch_ratio": 2.3292,
+        "warnings": [
+          "Unphysical shell stretch ratio (p99.5=2.33 > 1.65)"
+        ]
+      },
+      "epistemic_uncertainty_mm": 2.131,
+      "escalate_to_fea": true
+    },
+    {
+      "run_id": "run_0099_ood_stamped_tailor_tempered",
+      "split": "ood",
+      "regime": "ood_stamped_tailor_tempered",
+      "nodal_rmse_mm": 10.869,
+      "nodal_max_error_mm": 155.702,
+      "plastic_strain_mae": 0.01762,
+      "von_mises_mae_mpa": 37.37,
+      "intrusion_abs_error_mm": 14.146,
+      "pcf_rel_error_pct": 0.86,
+      "sea_rel_error_pct": 11.98,
+      "force_iso18571": {
+        "overall": 0.7349,
+        "corridor": 0.8467,
+        "phase": 1.0,
+        "magnitude": 0.2512,
+        "slope": 0.7301,
+        "grade": "Fair"
+      },
+      "force_cora": {
+        "overall": 0.9074,
+        "corridor": 0.8467,
+        "cross_correlation": 0.9681
+      },
+      "energy_iso18571": {
+        "overall": 0.8376,
+        "corridor": 0.7681,
+        "phase": 0.9643,
+        "magnitude": 0.7494,
+        "slope": 0.9379,
+        "grade": "Good"
+      },
+      "ref_kpis": {
+        "max_intrusion_mm": 93.288,
+        "peak_crushing_force_kn": 136.78,
+        "mean_crushing_force_kn": 43.779,
+        "crush_force_efficiency": 0.3201,
+        "absorbed_energy_kj": 4.0841,
+        "specific_energy_absorption_kj_kg": 2.1711,
+        "failed_weld_fraction": 0.0,
+        "ductile_fracture_fraction": 0.0099,
+        "deformation_mode": "axial_folding"
+      },
+      "pred_kpis": {
+        "max_intrusion_mm": 79.142,
+        "peak_crushing_force_kn": 135.606,
+        "mean_crushing_force_kn": 57.786,
+        "crush_force_efficiency": 0.4261,
+        "absorbed_energy_kj": 4.5733,
+        "specific_energy_absorption_kj_kg": 2.4312,
+        "failed_weld_fraction": 0.0,
+        "ductile_fracture_fraction": 0.0,
+        "deformation_mode": "axial_folding"
+      },
+      "mode_match": true,
+      "physics_audit": {
+        "passed": false,
+        "negative_plastic_strain_fraction": 0.0,
+        "stress_yield_violation_fraction": 0.0,
+        "damage_monotonicity_violation_fraction": 0.0,
+        "backing_plate_drift_mm": 0.0,
+        "max_element_stretch_ratio": 3.3477,
+        "warnings": [
+          "Unphysical shell stretch ratio (p99.5=3.35 > 1.65)"
+        ]
+      },
+      "epistemic_uncertainty_mm": 2.594,
+      "escalate_to_fea": true
+    }
+  ]
+}

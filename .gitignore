@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+.coverage*
+htmlcov/
+
+# Simulation & dataset artifacts (keep examples/ tracked)
+runs/
+data/
+outputs/
+*.A0*
+*.T0*
+*.out
+*.h3d
+*.vtk
+*.vtu
+*.zarr/
+*.pt
+*.ckpt
+
+# OS / IDE
+.DS_Store
+.vscode/
+.idea/

@@ -1,0 +1,55 @@
+experiment_name: crashbox_smoke_v1
+seed: 42
+n_id_samples: 6
+n_ood_per_regime: 2
+t_end_ms: 40.0
+dt_anim_ms: 5.0
+dt_th_ms: 0.2
+
+geometry:
+  box_length_mm: 240.0
+  box_width_mm: 80.0
+  box_height_mm: 60.0
+  beam_length_mm: 180.0
+  beam_height_mm: 70.0
+  element_size_mm: 10.0
+  n_triggers: 2
+  trigger_depth_mm: 3.0
+
+id_bounds:
+  box_thickness_mm: [1.5, 2.2]
+  beam_thickness_mm: [1.8, 2.6]
+  yield_stress_mpa: [260.0, 420.0]
+  hardening_modulus_mpa: [450.0, 850.0]
+  biquad_c2_shear: [0.38, 0.55]
+  biquad_c3_uniaxial: [0.34, 0.50]
+  biquad_c4_plane_strain: [0.25, 0.36]
+  forming_thinning_max: [0.0, 0.04]
+  tailor_tempered_gradient: [0.0, 0.0]
+  weld_failure_force_kn: [10.0, 18.0]
+  impact_velocity_ms: [10.0, 13.0]
+  impact_angle_deg: [0.0, 2.5]
+  impactor_mass_kg: [75.0, 105.0]
+
+ood_regimes:
+  - name: ood_oblique_buckling
+    description: Oblique impact angle inducing global Euler buckling bifurcation
+    overrides:
+      impact_angle_deg: [12.0, 18.0]
+  - name: ood_weak_welds
+    description: Degraded spotweld strength triggering flange unzipping and detachment
+    overrides:
+      weld_failure_force_kn: [2.0, 3.5]
+  - name: ood_brittle_ahss_fracture
+    description: Low plane-strain ductility UHSS (Usibor-like /FAIL/BIQUAD c4) triggering ductile tearing
+    overrides:
+      yield_stress_mpa: [950.0, 1200.0]
+      biquad_c2_shear: [0.16, 0.22]
+      biquad_c3_uniaxial: [0.13, 0.18]
+      biquad_c4_plane_strain: [0.065, 0.105]
+  - name: ood_stamped_tailor_tempered
+    description: Heavy stamping thinning (16-24%) + /INISHE pre-strain + tailor-tempered gradient
+    overrides:
+      forming_thinning_max: [0.16, 0.24]
+      tailor_tempered_gradient: [0.75, 1.0]
+      biquad_c4_plane_strain: [0.14, 0.20]
